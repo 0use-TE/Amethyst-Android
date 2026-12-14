@@ -221,6 +221,10 @@ public class ControlLayout extends FrameLayout {
 
 	private void removeAllButtons() {
 		for(ControlInterface button : getButtonChildren()){
+            if (!mModifiable) {
+                if (button instanceof ControlButton) ((ControlButton) button).releaseInput();
+                if (button instanceof ControlJoystick) ((ControlJoystick) button).releaseInput();
+            }
 			removeView(button.getControlView());
 		}
 
@@ -289,6 +293,21 @@ public class ControlLayout extends FrameLayout {
 
 		return mButtons;
 	}
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        super.onSizeChanged(w, h, oldW, oldH);
+        if (mLayout != null) {
+            post(() -> {
+                for (ControlInterface button : getButtonChildren()) {
+                    if (button.getProperties().useLayoutBounds) {
+                        button.setDynamicX(button.getProperties().dynamicX);
+                        button.setDynamicY(button.getProperties().dynamicY);
+                    }
+                }
+            });
+        }
+    }
 
 	public void refreshControlButtonPositions(){
 		for(ControlInterface button : getButtonChildren()){
@@ -443,7 +462,7 @@ public class ControlLayout extends FrameLayout {
 	public boolean hasMenuButton() {
 		for(ControlInterface controlInterface : getButtonChildren()){
 			for (int keycode : controlInterface.getProperties().keycodes) {
-				if (keycode == ControlData.SPECIALBTN_MENU) return true;
+				if (keycode == ControlData.SPECIALBTN_MENU || keycode == ControlData.SPECIALBTN_TOUCH_SETTINGS) return true;
 			}
 		}
 		return false;
@@ -452,6 +471,10 @@ public class ControlLayout extends FrameLayout {
 	public void setMenuListener(ControlButtonMenuListener menuListener) {
 		this.mMenuListener = menuListener;
 	}
+
+    public void notifyTouchSettings() {
+        if (mMenuListener != null) mMenuListener.onTouchSettings();
+    }
 
 	public void notifyAppMenu() {
 		if(mMenuListener != null) mMenuListener.onClickedMenu();

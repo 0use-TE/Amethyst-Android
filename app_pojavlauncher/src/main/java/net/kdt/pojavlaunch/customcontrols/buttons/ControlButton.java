@@ -32,6 +32,7 @@ import org.lwjgl.glfw.CallbackBridge;
 public class ControlButton extends TextView implements ControlInterface {
     private final Paint mRectPaint = new Paint();
     protected ControlData mProperties;
+    private android.graphics.drawable.Drawable glyph;
     private final ControlLayout mControlLayout;
 
     /* Cache value from the ControlData radius for drawing purposes */
@@ -81,7 +82,11 @@ public class ControlButton extends TextView implements ControlInterface {
             mRectPaint.setAlpha(60);
         }
 
-        setText(properties.name);
+        int image = net.kdt.pojavlaunch.fragments.TouchPresets.drawable(properties.icon);
+        glyph = image == 0 ? null : androidx.appcompat.content.res.AppCompatResources.getDrawable(getContext(), image);
+        setText(glyph == null ? properties.name : "");
+        setContentDescription(properties.name);
+        invalidate();
     }
 
     @Override
@@ -89,6 +94,13 @@ public class ControlButton extends TextView implements ControlInterface {
         super.onDraw(canvas);
         if (mIsToggled || (!mProperties.isToggle && isActivated()))
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+        if (glyph != null) {
+            int size = Math.round(Math.min(getWidth(), getHeight()) * 0.57f);
+            int left = (getWidth() - size) / 2;
+            int top = (getHeight() - size) / 2;
+            glyph.setBounds(left, top, left + size, top + size);
+            glyph.draw(canvas);
+        }
     }
 
 
@@ -190,6 +202,24 @@ public class ControlButton extends TextView implements ControlInterface {
         return false;
     }
 
+    public void releaseInput() {
+        if (isActivated() || mIsToggled) {
+            mIsToggled = false;
+            // Release held keys and mouse buttons. Skip launcher actions on layout changes.
+            for (int key : mProperties.keycodes) {
+                if (key >= GLFW_KEY_UNKNOWN) {
+                    sendKeyPress(key, EfficientAndroidLWJGLKeycode.getLwjglChar(key), CallbackBridge.getCurrentMods(), false);
+                    CallbackBridge.setModifiers(key, false);
+                } else if (key == ControlData.SPECIALBTN_MOUSEPRI || key == ControlData.SPECIALBTN_MOUSESEC ||
+                        key == ControlData.SPECIALBTN_MOUSEMID || key == ControlData.SPECIALBTN_MOUSEBCK ||
+                        key == ControlData.SPECIALBTN_MOUSEFWD) {
+                    sendSpecialKey(key, false);
+                }
+            }
+            setActivated(false);
+        }
+    }
+
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
         for(int keycode : mProperties.keycodes){
@@ -235,6 +265,10 @@ public class ControlButton extends TextView implements ControlInterface {
 
             case ControlData.SPECIALBTN_SCROLLUP:
                 if (!isDown) CallbackBridge.sendScroll(0, -1f);
+                break;
+
+            case ControlData.SPECIALBTN_TOUCH_SETTINGS:
+                if (isDown) mControlLayout.notifyTouchSettings();
                 break;
 
             case ControlData.SPECIALBTN_MENU:

@@ -16,6 +16,7 @@ import net.kdt.pojavlaunch.LwjglGlfwKeycode;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.utils.MathUtils;
+import net.kdt.pojavlaunch.utils.TouchControllerUtils;
 
 import org.lwjgl.glfw.CallbackBridge;
 
@@ -104,6 +105,12 @@ public class HotbarView extends View implements MCOptionUtils.MCOptionListener, 
     @SuppressWarnings("ClickableViewAccessibility") // performClick does not report coordinates.
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        // The mod owns the full bar, including the inventory button beyond slot nine.
+        if (TouchControllerUtils.isConnected()) {
+            mDropGesture.cancel();
+            mLastIndex = -1;
+            return false;
+        }
         if(!CallbackBridge.isGrabbing()) return false;
         boolean hasDoubleTapped = mDoubleTapDetector.onTouchEvent(event);
 

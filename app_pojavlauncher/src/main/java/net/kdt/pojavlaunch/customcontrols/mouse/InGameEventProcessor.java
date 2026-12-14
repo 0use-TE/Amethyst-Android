@@ -12,6 +12,11 @@ import org.lwjgl.glfw.CallbackBridge;
 public class InGameEventProcessor implements TouchEventProcessor {
     private final Handler mGestureHandler = new Handler(Looper.getMainLooper());
     private final double mSensitivity;
+    private float mTouchMultiplier = 1f;
+
+    public void setTouchMultiplier(float multiplier) {
+        mTouchMultiplier = multiplier;
+    }
     private boolean mEventTransitioned = true;
     private final PointerTracker mTracker = new PointerTracker();
     private final LeftClickGesture mLeftClickGesture = new LeftClickGesture(mGestureHandler);
@@ -33,8 +38,8 @@ public class InGameEventProcessor implements TouchEventProcessor {
             case MotionEvent.ACTION_MOVE:
                 mTracker.trackEvent(motionEvent);
                 float[] motionVector = mTracker.getMotionVector();
-                float deltaX = (float) (motionVector[0] * mSensitivity);
-                float deltaY = (float) (motionVector[1] * mSensitivity);
+                float deltaX = (float) (motionVector[0] * mSensitivity * mTouchMultiplier);
+                float deltaY = (float) (motionVector[1] * mSensitivity * mTouchMultiplier);
                 mLeftClickGesture.setMotion(deltaX, deltaY);
                 mRightClickGesture.setMotion(deltaX, deltaY);
                 CallbackBridge.mouseX += deltaX;

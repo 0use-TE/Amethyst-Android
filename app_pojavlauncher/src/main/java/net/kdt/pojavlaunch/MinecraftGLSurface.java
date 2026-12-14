@@ -89,6 +89,10 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
     String TAG = "MinecraftGLSurface";
 
     private final InGameEventProcessor mIngameProcessor = new InGameEventProcessor(mSensitivityFactor);
+
+    public void setTouchLookMultiplier(float multiplier) {
+        mIngameProcessor.setTouchMultiplier(multiplier);
+    }
     private final InGUIEventProcessor mInGUIProcessor = new InGUIEventProcessor();
     private TouchEventProcessor mCurrentTouchProcessor = mInGUIProcessor;
     private AndroidPointerCapture mPointerCapture;
@@ -269,6 +273,7 @@ public class MinecraftGLSurface extends View implements GrabListener, DirectGame
             return true; //mouse event handled successfully
         }
         TouchControllerUtils.processTouchEvent(e, this);
+        if (TouchControllerUtils.isConnected() && CallbackBridge.isGrabbing()) return true;
         if (mIngameProcessor == null || mInGUIProcessor == null) return true;
         return mCurrentTouchProcessor.processTouchEvent(e);
     }

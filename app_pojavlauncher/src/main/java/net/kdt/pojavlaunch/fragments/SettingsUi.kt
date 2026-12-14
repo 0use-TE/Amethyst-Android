@@ -92,6 +92,10 @@ internal fun attachSettings(f: LauncherPreferenceFragment) {
             else -> tr("设置","Settings")
         }
         ListPage(title) {
+            if (f is LauncherPreferenceControlFragment)
+                item { Entry(Icons.Default.Edit,tr("触控布局","Touch layout"),click={
+                    f.go(TouchSettingsFragment::class.java,"TOUCH_SETTINGS")
+                }) }
             items(prefs) { p ->
                 key(p,revision) { PreferenceRow(p) {revision++} }
             }

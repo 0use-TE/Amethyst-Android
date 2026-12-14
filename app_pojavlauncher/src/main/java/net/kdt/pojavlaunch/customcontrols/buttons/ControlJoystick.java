@@ -120,6 +120,12 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     @Override
     public void sendKeyPresses(boolean isDown) {/*STUB since non swipeable*/ }
 
+    public void releaseInput() {
+        sendDirectionalKeycode(mCurrentDirectionInt, false);
+        mCurrentDirectionInt = GamepadJoystick.DIRECTION_NONE;
+        mLastDirectionInt = GamepadJoystick.DIRECTION_NONE;
+    }
+
     @Override
     public void loadEditValues(EditControlSideDialog editControlPopup) {
         editControlPopup.loadJoystickValues(mControlData);

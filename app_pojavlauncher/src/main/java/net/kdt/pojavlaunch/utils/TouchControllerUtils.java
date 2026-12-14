@@ -28,6 +28,40 @@ public class TouchControllerUtils {
     }
 
     public static LauncherProxyClient proxyClient;
+    private static volatile boolean connected;
+
+    public static boolean isConnected() {
+        return connected;
+    }
+
+    // Wait for the game-side handshake. A jar in mods/ alone does not mean the mod loaded.
+    private static final class ObservedTransport implements MessageTransport {
+        private final MessageTransport delegate;
+        private final View host;
+        ObservedTransport(MessageTransport delegate, View host) {
+            this.delegate = delegate;
+            this.host = host;
+        }
+        private void update(boolean active) {
+            if (active == connected) return;
+            connected = active;
+            Log.i("TouchController", active ? "Game touch session started" : "Game touch session ended");
+            host.post(() -> {
+                if (host.isAttachedToWindow() && host.getContext() instanceof net.kdt.pojavlaunch.MainActivity)
+                    ((net.kdt.pojavlaunch.MainActivity) host.getContext()).refreshTouchLayout();
+            });
+        }
+        public void send(java.nio.ByteBuffer buffer) { delegate.send(buffer); }
+        public boolean receive(java.nio.ByteBuffer buffer) {
+            boolean received = delegate.receive(buffer);
+            update(received);
+            return received;
+        }
+        public void close() throws Exception {
+            update(false);
+            delegate.close();
+        }
+    }
     private static final String socketName = "Amethyst";
 
     private static class VibrationHandler implements LauncherProxyClient.VibrationHandler {
@@ -46,6 +80,36 @@ public class TouchControllerUtils {
 
     private static final SparseIntArray pointerIdMap = new SparseIntArray();
     private static int nextPointerId = 1;
+    private static final android.os.Handler inputHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final android.util.SparseLongArray releaseAfter = new android.util.SparseLongArray();
+
+    private static void beginPointer(MotionEvent event, View view, int index) {
+        int id = nextPointerId++;
+        pointerIdMap.put(event.getPointerId(index), id);
+        float y = event.getY(index) / view.getHeight();
+        // The mod polls the current pointer list. A very fast tap can fit between two ticks.
+        if (connected && org.lwjgl.glfw.CallbackBridge.isGrabbing() && y >= .88f) {
+            releaseAfter.put(id, android.os.SystemClock.uptimeMillis() + 55);
+        }
+        proxyClient.addPointer(id, event.getX(index) / view.getWidth(), y);
+    }
+
+    private static void endPointer(MotionEvent event) {
+        int androidId = event.getPointerId(event.getActionIndex());
+        int id = pointerIdMap.get(androidId);
+        if (id == 0) return;
+        pointerIdMap.delete(androidId);
+        long deadline = releaseAfter.get(id);
+        releaseAfter.delete(id);
+        LauncherProxyClient client = proxyClient;
+        // Use the unique proxy ID so a delayed release cannot cancel another finger.
+        if (deadline > android.os.SystemClock.uptimeMillis()) {
+            inputHandler.postAtTime(() -> client.removePointer(id), deadline);
+        } else {
+            client.removePointer(id);
+        }
+    }
 
     public static void processTouchEvent(MotionEvent motionEvent, View view) {
         if (proxyClient == null) {
@@ -54,15 +118,8 @@ public class TouchControllerUtils {
         int pointerId;
         switch (motionEvent.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                pointerId = nextPointerId++;
-                pointerIdMap.put(motionEvent.getPointerId(0), pointerId);
-                proxyClient.addPointer(pointerId, motionEvent.getX(0) / view.getWidth(), motionEvent.getY(0) / view.getHeight());
-                break;
             case MotionEvent.ACTION_POINTER_DOWN:
-                pointerId = nextPointerId++;
-                int actionIndex = motionEvent.getActionIndex();
-                pointerIdMap.put(motionEvent.getPointerId(actionIndex), pointerId);
-                proxyClient.addPointer(pointerId, motionEvent.getX(actionIndex) / view.getWidth(), motionEvent.getY(actionIndex) / view.getHeight());
+                beginPointer(motionEvent, view, motionEvent.getActionIndex());
                 break;
             case MotionEvent.ACTION_MOVE:
                 for (int i = 0; i < motionEvent.getPointerCount(); i++) {
@@ -75,23 +132,14 @@ public class TouchControllerUtils {
                 }
                 break;
             case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                if (proxyClient != null) {
-                    proxyClient.clearPointer();
-                    pointerIdMap.clear();
-                }
-                break;
             case MotionEvent.ACTION_POINTER_UP:
-                if (proxyClient != null) {
-                    int i = motionEvent.getActionIndex();
-                    pointerId = pointerIdMap.get(motionEvent.getPointerId(i));
-                    if (pointerId == 0) {
-                        Log.d("TouchController", "Pointer up pointerId is 0");
-                        break;
-                    }
-                    pointerIdMap.delete(pointerId);
-                    proxyClient.removePointer(pointerId);
-                }
+                endPointer(motionEvent);
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                inputHandler.removeCallbacksAndMessages(null);
+                proxyClient.clearPointer();
+                pointerIdMap.clear();
+                releaseAfter.clear();
                 break;
         }
     }
@@ -106,7 +154,7 @@ public class TouchControllerUtils {
             Log.w("TouchController", "Failed to set TouchController environment variable", e);
         }
         MessageTransport transport = UnixSocketTransportKt.UnixSocketTransport(socketName);
-        proxyClient = new LauncherProxyClient(transport, Set.of(PlatformCapability.TEXT_STATUS, PlatformCapability.KEYBOARD_SHOW));
+        proxyClient = new LauncherProxyClient(new ObservedTransport(transport, touchControllerInputView), Set.of(PlatformCapability.TEXT_STATUS, PlatformCapability.KEYBOARD_SHOW));
         proxyClient.run();
         touchControllerInputView.setClient(proxyClient);
         Vibrator vibrator = ContextCompat.getSystemService(context, Vibrator.class);

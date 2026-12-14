@@ -76,6 +76,7 @@ public interface ControlInterface extends View.OnLongClickListener, GrabListener
      * Apply conversion steps for when the view is created
      */
     default ControlData preProcessProperties(ControlData properties, ControlLayout layout) {
+        properties.positionLayout = layout;
         //Size
         properties.setWidth(properties.getWidth() / layout.getLayoutScale() * PREF_BUTTONSIZE);
         properties.setHeight(properties.getHeight() / layout.getLayoutScale() * PREF_BUTTONSIZE);

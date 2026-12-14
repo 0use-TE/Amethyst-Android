@@ -57,7 +57,23 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
         setContentView(net.kdt.pojavlaunch.fragments.ControlUi.controls(this, mControlLayout));
 		mControlLayout.setModifiable(true);
 		try {
-			mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+            String scope = getIntent().getStringExtra("touch_editor_scope");
+            if (scope == null) {
+                mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+            } else {
+                net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.load();
+                net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile profile =
+                        net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles.mainProfileJson.profiles.get(scope);
+                net.kdt.pojavlaunch.fragments.TouchPresets.Settings preset =
+                        net.kdt.pojavlaunch.fragments.TouchPresets.INSTANCE.resolved(this, scope, profile);
+                if (net.kdt.pojavlaunch.fragments.TouchPresets.CUSTOM.equals(preset.getMode())) {
+                    mControlLayout.loadLayout(profile != null && profile.controlFile != null
+                            ? Tools.CTRLMAP_PATH + "/" + profile.controlFile : LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+                } else {
+                    mControlLayout.loadLayout(net.kdt.pojavlaunch.fragments.TouchPresets.layout(this, preset));
+                    mControlLayout.mLayoutFileName = preset.getMode();
+                }
+            }
 		}catch (IOException e) {
 			Tools.showError(this, e);
 		}

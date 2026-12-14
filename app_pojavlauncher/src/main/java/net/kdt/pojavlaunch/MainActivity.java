@@ -103,6 +103,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     private View mDrawerPullButton;
     private GyroControl mGyroControl = null;
     private ControlLayout mControlLayout;
+    private String touchProfileId;
+    private net.kdt.pojavlaunch.fragments.TouchPresets.Settings touchSettings;
     private HotbarView mHotbarView;
     private FrameLayout contentFrame;
 
@@ -126,6 +128,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
+        touchProfileId = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
         minecraftProfile = LauncherProfiles.getCurrentProfile();
         Tools.useANGLE = minecraftProfile.useANGLE;
 
@@ -259,8 +262,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
 
             // Menu
-            gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+            java.util.ArrayList<String> gameActions = new java.util.ArrayList<>(
+                    java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
+            gameActions.add(getString(R.string.touch_quick_settings));
+            gameActionArrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, gameActions);
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                     case 0: dialogForceClose(MainActivity.this); break;
@@ -268,6 +273,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                     case 2: dialogSendCustomKey(); break;
                     case 3: openQuickSettings(); break;
                     case 4: openCustomControls(); break;
+                    case 5: onTouchSettings(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -297,24 +303,39 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void loadControls() {
+        applyTouchLayout(true);
+    }
+
+    public void refreshTouchLayout() {
+        if (!isInEditor) applyTouchLayout(mControlLayout.areControlVisible());
+    }
+
+    private void applyTouchLayout(boolean visible) {
+        touchSettings = net.kdt.pojavlaunch.fragments.TouchPresets.INSTANCE.resolved(this, touchProfileId, minecraftProfile);
+        minecraftGLView.setTouchLookMultiplier(touchSettings.getSensitivity() / 100f);
         try {
-            // Load keys
-            mControlLayout.loadLayout(
-                    minecraftProfile.controlFile == null
-                            ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
-                            : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
-        } catch(IOException e) {
-            try {
-                Log.w("MainActivity", "Unable to load the control file, loading the default now", e);
-                mControlLayout.loadLayout(Tools.CTRLDEF_FILE);
-            } catch (IOException ioException) {
-                Tools.showError(this, ioException);
+            boolean modActive = TouchControllerUtils.isConnected();
+            if (!modActive && net.kdt.pojavlaunch.fragments.TouchPresets.CUSTOM.equals(touchSettings.getMode())) {
+                mControlLayout.loadLayout(minecraftProfile.controlFile == null
+                        ? LauncherPreferences.PREF_DEFAULTCTRL_PATH : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
+            } else {
+                mControlLayout.loadLayout(net.kdt.pojavlaunch.fragments.TouchPresets.gameLayout(this, touchSettings,
+                        mControlLayout.getWidth(), mControlLayout.getHeight(), modActive));
             }
-        } catch (Throwable th) {
-            Tools.showError(this, th);
+        } catch (Exception e) {
+            Log.w("MainActivity", "Loading the built-in touch layout", e);
+            mControlLayout.loadLayout(net.kdt.pojavlaunch.fragments.TouchPresets.layout(this,
+                    net.kdt.pojavlaunch.fragments.TouchPresets.INSTANCE.global(this)));
         }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        mControlLayout.toggleControlVisible();
+        mControlLayout.setControlVisible(visible);
+    }
+
+    @Override
+    public void onTouchSettings() {
+        if (!isInEditor && touchSettings != null) {
+            net.kdt.pojavlaunch.fragments.TouchQuickSettings.open(this, touchProfileId, touchSettings);
+        }
     }
 
     @Override
@@ -399,6 +420,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             Tools.setFullscreen(this, setFullscreen());
             minecraftGLView.refreshSize();
             Tools.updateWindowSize(this);
+            if (touchSettings != null && !net.kdt.pojavlaunch.fragments.TouchPresets.CUSTOM.equals(touchSettings.getMode())) {
+                refreshTouchLayout();
+            }
             mControlLayout.refreshControlButtonPositions();
             touchControllerInputView.setSize(minecraftGLView.getWidth(), minecraftGLView.getHeight());
         });
@@ -421,11 +445,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             // and MissingStorageActivity will be started.
             if(!Tools.checkStorageRoot(this)) return;
             LauncherPreferences.loadPreferences(getApplicationContext());
-            try {
-                mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            refreshTouchLayout();
         }
     }
 
@@ -493,6 +513,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         }
         JREUtils.redirectAndPrintJRELog();
         LauncherProfiles.load();
+        net.kdt.pojavlaunch.fragments.TouchPresets.configureJump(this, touchProfileId, minecraftProfile,
+                version.inheritsFrom != null ? version.inheritsFrom : versionId);
+        net.kdt.pojavlaunch.fragments.TouchPresets.configureTouchController(this, touchProfileId, minecraftProfile,
+                minecraftGLView.getWidth(), minecraftGLView.getHeight());
         int requiredJavaVersion = 8;
         if(version.javaVersion != null) requiredJavaVersion = version.javaVersion.majorVersion;
         Tools.launchMinecraft(this, minecraftAccount, minecraftProfile, versionId, requiredJavaVersion);
@@ -656,18 +680,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public void exitEditor() {
-        try {
-            mControlLayout.loadLayout((CustomControls)null);
-            mControlLayout.setModifiable(false);
-            System.gc();
-            mControlLayout.loadLayout(
-                    minecraftProfile.controlFile == null
-                            ? LauncherPreferences.PREF_DEFAULTCTRL_PATH
-                            : Tools.CTRLMAP_PATH + "/" + minecraftProfile.controlFile);
-            mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
-        } catch (IOException e) {
-            Tools.showError(this,e);
-        }
+        mControlLayout.setModifiable(false);
+        applyTouchLayout(true);
 
         navDrawer.setAdapter(gameActionArrayAdapter);
         navDrawer.setOnItemClickListener(gameActionClickListener);

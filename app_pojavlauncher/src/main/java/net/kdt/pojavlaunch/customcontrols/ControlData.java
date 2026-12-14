@@ -35,6 +35,7 @@ public class ControlData {
     public static final int SPECIALBTN_MENU = -9;
     public static final int SPECIALBTN_MOUSEBCK = -10;
     public static final int SPECIALBTN_MOUSEFWD = -11;
+    public static final int SPECIALBTN_TOUCH_SETTINGS = -12;
 
     private static ControlData[] SPECIAL_BUTTONS;
     private static List<String> SPECIAL_BUTTON_NAME_ARRAY;
@@ -58,6 +59,9 @@ public class ControlData {
     public String dynamicX, dynamicY;
     public boolean isToggle, passThruEnabled;
     public String name;
+    public String icon;
+    public boolean useLayoutBounds;
+    public transient ControlLayout positionLayout;
     public int[] keycodes;      //Should store up to 4 keys
     public float opacity;       //Alpha value from 0 to 1;
     public int bgColor;
@@ -153,6 +157,8 @@ public class ControlData {
                 controlData.isSwipeable,
                 controlData.passThruEnabled
         );
+        icon = controlData.icon;
+        useLayoutBounds = controlData.useLayoutBounds;
     }
 
     public static ControlData[] getSpecialButtons() {
@@ -171,6 +177,7 @@ public class ControlData {
 
                     new ControlData("BCK", new int[]{SPECIALBTN_MOUSEBCK}, "${margin}", "${margin}"),
                     new ControlData("FWD", new int[]{SPECIALBTN_MOUSEFWD}, "${margin}", "${margin}"),
+                    new ControlData("Touch settings", new int[]{SPECIALBTN_TOUCH_SETTINGS}, "${margin}", "${margin}"),
             };
         }
 
@@ -299,12 +306,18 @@ public class ControlData {
             valueMap = conversionMap.get();
         }
 
-        valueMap.put("right", Float.toString(CallbackBridge.physicalWidth - getWidth()));
-        valueMap.put("bottom", Float.toString(CallbackBridge.physicalHeight - getHeight()));
+        int availableWidth = CallbackBridge.physicalWidth;
+        int availableHeight = CallbackBridge.physicalHeight;
+        if (useLayoutBounds && positionLayout != null && positionLayout.getWidth() > 0 && positionLayout.getHeight() > 0) {
+            availableWidth = positionLayout.getWidth();
+            availableHeight = positionLayout.getHeight();
+        }
+        valueMap.put("right", Float.toString(availableWidth - getWidth()));
+        valueMap.put("bottom", Float.toString(availableHeight - getHeight()));
         valueMap.put("width", Float.toString(getWidth()));
         valueMap.put("height", Float.toString(getHeight()));
-        valueMap.put("screen_width", Integer.toString(CallbackBridge.physicalWidth));
-        valueMap.put("screen_height", Integer.toString(CallbackBridge.physicalHeight));
+        valueMap.put("screen_width", Integer.toString(availableWidth));
+        valueMap.put("screen_height", Integer.toString(availableHeight));
         valueMap.put("preferred_scale", Float.toString(LauncherPreferences.PREF_BUTTONSIZE));
 
         return valueMap;

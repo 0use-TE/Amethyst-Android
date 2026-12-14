@@ -35,7 +35,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:isGame="true"
-        android:label="@string/app_name"
+        android:label="@string/launcher_display_name"
         android:process=":launcher"
         android:resizeableActivity="true"
         android:theme="@style/AppTheme">
@@ -50,7 +50,7 @@
         <activity
             android:name=".TestStorageActivity"
             android:exported="true"
-            android:label="@string/app_short_name"
+            android:label="@string/launcher_display_name"
             android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -60,7 +60,7 @@
         </activity>
         <activity
             android:name=".LauncherActivity"
-            android:label="@string/app_short_name"
+            android:label="@string/launcher_display_name"
             android:windowSoftInputMode="adjustResize"/>
         <activity
             android:name=".ImportControlActivity"
