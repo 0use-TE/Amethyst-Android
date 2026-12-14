@@ -2,7 +2,7 @@
 
 在 Android 手机和平板上运行 Minecraft Java 版。
 
-[下载 ARM64 APK](https://github.com/0use-TE/Amethyst-Android/releases/download/v1.0.6/Amethyst-Android-1.0.6-arm64.apk) · [发行说明](https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.6) · [项目主页](https://0use.net/Amethyst-Android/)
+[下载 ARM64 APK](https://github.com/0use-TE/Amethyst-Android/releases/download/v1.0.7/Amethyst-Android-1.0.7-arm64.apk) · [发行说明](https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.7) · [项目主页](https://0use.net/Amethyst-Android/)
 
 - **独立实例** · 原版、NeoForge、Forge、Fabric、Quilt
 - **模组管理** · 批量导入 JAR、启停、Modrinth 下载和更新
@@ -10,7 +10,7 @@
 - **多账号** · 微软、离线、自定义 Authlib-Injector 认证
 - **USB 自动化** · 通过 CLI / MCP 导入模组、启动游戏、读日志和截图
 
-ARM64 安装包内置 Java 8 和 Java 21。
+ARM64 安装包内置 Java 8 和 Java 21。正式版在「工具 → 检查更新」管理 GitHub 自动更新。
 
 ## USB 自动化
 
