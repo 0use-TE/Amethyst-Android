@@ -18,7 +18,9 @@ object TouchPresets {
 
     data class Settings(val mode: String = DPAD, val size: Int = 100, val opacity: Int = 65,
                         val sensitivity: Int = 100, val inset: Int = 14, val lift: Int = 18,
-                        val autoJump: Boolean? = null, val autoInstall: Boolean = true)
+                        val autoJump: Boolean? = null, val autoInstall: Boolean = true,
+                        val source: TouchInput.Source = TouchInput.Source.AUTO,
+                        val style: TouchInput.Style = TouchInput.Style.DEFAULT)
 
     internal data class Slot(
         val icon: String, val key: Int, val x: Int, val y: Int, val size: Int,
@@ -44,7 +46,9 @@ object TouchPresets {
             p.getInt(k + "lift", fallback.lift).coerceIn(6, 80),
             if (p.contains(k + "autoJump")) p.getBoolean(k + "autoJump", true)
             else if (hasOverride(ctx, profileId.orEmpty())) null else fallback.autoJump,
-            p.getBoolean(k + "autoInstall", fallback.autoInstall)
+            p.getBoolean(k + "autoInstall", fallback.autoInstall),
+            TouchInput.source(p.getString(k + "source", fallback.source.name)),
+            TouchInput.style(p.getString(k + "style", fallback.style.name))
         )
     }
 
@@ -64,6 +68,7 @@ object TouchPresets {
         val k = scope(profileId)
         prefs(ctx).edit().putString(k + "mode", value.mode)
             .putBoolean(k + "autoInstall", value.autoInstall)
+            .putString(k + "source", value.source.name).putString(k + "style", value.style.name)
             .putInt(k + "size", value.size).putInt(k + "opacity", value.opacity)
             .putInt(k + "sensitivity", value.sensitivity).putInt(k + "inset", value.inset)
             .putInt(k + "lift", value.lift)
@@ -75,7 +80,7 @@ object TouchPresets {
         if (profileId.isBlank()) return
         val k = scope(profileId)
         val editor = prefs(ctx).edit()
-        listOf("mode", "size", "opacity", "sensitivity", "inset", "lift", "autoJump", "autoInstall").forEach { editor.remove(k + it) }
+        listOf("mode", "size", "opacity", "sensitivity", "inset", "lift", "autoJump", "autoInstall", "source", "style").forEach { editor.remove(k + it) }
         editor.apply()
     }
 
@@ -130,12 +135,14 @@ object TouchPresets {
             val previous = prefs(ctx).getString(key, null)
             if (config.exists() && (previous == null || config.length() > 512 || config.readText() != previous)) return
             val settings = resolved(ctx, id, profile)
-            if (settings.mode == CUSTOM) return
+            if (settings.mode == CUSTOM || settings.source == TouchInput.Source.BUILTIN) return
             val scale = TouchSizing.modScale(minOf(width, height), ctx.resources.displayMetrics.density,
                 settings.size)
             // TouchController defaults to suppressing mouse input. Android's physical
             // touchpads send camera movement through the same mouse path.
-            val json = """{"regular":{"disableMouseMove":false,"disableMouseClick":false,"disableMouseLock":false},"preset":{"type":"builtin","key":{"move_method":{"type":"${settings.mode}"},"opacity":${settings.opacity/100f},"scale":$scale}}}"""
+            val style = if (settings.style == TouchInput.Style.DEFAULT) "" else
+                ""","control_style":${settings.style.json}"""
+            val json = """{"regular":{"disableMouseMove":false,"disableMouseClick":false,"disableMouseLock":false},"preset":{"type":"builtin","key":{"move_method":{"type":"${settings.mode}"},"opacity":${settings.opacity/100f},"scale":$scale$style}}}"""
             if (config.exists() && previous == json) return
             dir.mkdirs()
             val temp = java.io.File.createTempFile("scale", ".tmp", dir)

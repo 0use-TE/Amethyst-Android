@@ -140,7 +140,9 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         CallbackBridge.addGrabListener(touchpad);
         CallbackBridge.addGrabListener(minecraftGLView);
 
-        if (Tools.hasTouchController(new File(gameDirPath)) || LauncherPreferences.PREF_FORCE_ENABLE_TOUCHCONTROLLER) {
+        if (net.kdt.pojavlaunch.fragments.TouchInput.start(
+                net.kdt.pojavlaunch.fragments.TouchPresets.INSTANCE.resolved(this, touchProfileId, minecraftProfile),
+                Tools.hasTouchController(new File(gameDirPath)), LauncherPreferences.PREF_FORCE_ENABLE_TOUCHCONTROLLER)) {
             TouchControllerUtils.initialize(this, touchControllerInputView);
         }
         if (LauncherPreferences.PREF_GAMEPAD_FORCEDSDL_PASSTHRU) {

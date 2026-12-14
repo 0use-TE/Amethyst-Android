@@ -66,6 +66,7 @@ class ProfileUi {
                         Text(tr("新建模组版本", "New modded profile"), color = palette.primary)
                         Icon(Icons.Default.KeyboardArrowRight, null, tint = palette.primary)
                     }
+                    TouchSupport(version)
                     Choice(tr("游戏目录", "Game directory"), profile.gameDir.orEmpty().ifBlank { ".minecraft" }) { f.chooseDirectory() }
                     Choice(tr("按键布局", "Controls"), profile.controlFile.orEmpty().ifBlank { default }) { f.chooseControls() }
                 }

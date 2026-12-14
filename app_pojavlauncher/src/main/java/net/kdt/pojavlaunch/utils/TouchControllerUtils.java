@@ -45,6 +45,7 @@ public class TouchControllerUtils {
         private void update(boolean active) {
             if (active == connected) return;
             connected = active;
+            net.kdt.pojavlaunch.fragments.TouchInput.onConnection(active);
             Log.i("TouchController", active ? "Game touch session started" : "Game touch session ended");
             host.post(() -> {
                 if (host.isAttachedToWindow() && host.getContext() instanceof net.kdt.pojavlaunch.MainActivity)

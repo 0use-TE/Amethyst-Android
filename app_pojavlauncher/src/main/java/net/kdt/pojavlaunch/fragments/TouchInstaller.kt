@@ -9,6 +9,16 @@ import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile
 import java.io.File
 
 object TouchInstaller {
+    private fun catalog(ctx: Context) = ctx.assets.open("touch-mods.json").bufferedReader().use {
+        JsonParser.parseReader(it).asJsonObject
+    }
+
+    private fun key(info: InstalledVersion) = "${info.loader?.lowercase()}/${info.minecraft}"
+
+    internal fun supported(ctx: Context, info: InstalledVersion): Boolean? = runCatching {
+        catalog(ctx).getAsJsonObject(key(info))?.has("touchcontroller") == true
+    }.getOrNull()
+
     // Called on MinecraftDownloader's worker, before MainActivity checks for the mod.
     @JvmStatic @Synchronized fun prepare(ctx: Context, id: String, profile: MinecraftProfile, version: String) {
         var downloading = false
@@ -16,11 +26,13 @@ object TouchInstaller {
             val settings = TouchPresets.resolved(ctx, id, profile)
             val game = Tools.getGameDirPath(profile)
             val info = installedVersion(version)
-            val catalog = ctx.assets.open("touch-mods.json").bufferedReader().use {
-                JsonParser.parseReader(it).asJsonObject
+            val catalog = catalog(ctx)
+            val key = key(info)
+            val enabled = settings.mode != TouchPresets.CUSTOM && when (settings.source) {
+                TouchInput.Source.AUTO -> settings.autoInstall
+                TouchInput.Source.BUILTIN -> false
+                TouchInput.Source.CONTROLLER -> true
             }
-            val key = "${info.loader?.lowercase()}/${info.minecraft}"
-            val enabled = settings.autoInstall && settings.mode != TouchPresets.CUSTOM
             val entries = catalog.getAsJsonObject(key)?.entrySet().orEmpty()
             val files = entries.associate { (mod, value) ->
                 val entry = value.asJsonObject

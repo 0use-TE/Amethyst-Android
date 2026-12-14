@@ -12,6 +12,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import net.kdt.pojavlaunch.fragments.TouchInput.Source
+import net.kdt.pojavlaunch.fragments.TouchInput.Style
+import net.kdt.pojavlaunch.fragments.TouchInput.Status
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -51,6 +55,7 @@ class TouchSettingsFragment : Fragment() {
                     settings = TouchPresets.resolved(ctx,id,profile)
                 }) { Text(tr("恢复继承","Reset override")) }
             }
+            TouchSupport(profile?.lastVersionId)
             ModePicker(settings, ::change)
             if (settings.mode != TouchPresets.CUSTOM) {
                 TouchPreview(settings)
@@ -91,10 +96,67 @@ class TouchSettingsFragment : Fragment() {
             }
         }
     }
-    if (settings.mode != TouchPresets.CUSTOM)
+    if (settings.mode == TouchPresets.CUSTOM) return
+    ChoiceRow(tr("输入模式","Input mode"), settings.source, listOf(
+        Source.AUTO to tr("自动","Auto"), Source.BUILTIN to tr("内置","Built-in"),
+        Source.CONTROLLER to "TouchController"
+    )) { change(settings.copy(source=it)) }
+    if (settings.source == Source.AUTO)
         ToggleRow(tr("自动安装 TouchController","Auto-install TouchController"),settings.autoInstall) {
             change(settings.copy(autoInstall=it))
         }
+    if (settings.source != Source.BUILTIN) {
+        ChoiceRow(tr("模组交互","Mod interaction"),settings.style,listOf(
+            Style.DEFAULT to tr("默认","Default"),Style.TAP to tr("点触","Tap"),
+            Style.AIM to tr("准星","Crosshair"),Style.BUTTONS to tr("独立按键","Buttons")
+        )) { change(settings.copy(style=it)) }
+    }
+}
+
+@Composable private fun <T> ChoiceRow(name:String,value:T,choices:List<Pair<T,String>>,set:(T)->Unit) {
+    Text(name,style=MaterialTheme.typography.labelLarge,color=palette.onSurfaceVariant)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        choices.forEach { (key,label) -> FilterChip(value==key,{set(key)},{Text(label)}) }
+    }
+}
+
+@Composable internal fun TouchSupport(version:String?) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val info = versionInfo(version)
+    if (info == null) {
+        Text(tr("选择版本后查看 TouchController 支持情况","Select a version to check TouchController support"),
+            style=MaterialTheme.typography.bodySmall,color=palette.onSurfaceVariant)
+        return
+    }
+    val supported = remember(info) { TouchInstaller.supported(ctx,info) }
+    val label = when(supported) {
+        true -> tr("支持自动安装","Auto-install supported")
+        false -> tr("不支持自动安装","Auto-install unavailable")
+        null -> tr("支持情况未知","Support unknown")
+    }
+    val color = if (supported == true) palette.primary else palette.onSurfaceVariant
+    Row(Modifier.fillMaxWidth().background(color.copy(alpha=.08f),shape).padding(10.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text("TouchController",style=MaterialTheme.typography.labelLarge)
+            Text(versionLabel(version)+" · "+info.loaderBadge(),style=MaterialTheme.typography.bodySmall,
+                color=palette.onSurfaceVariant)
+        }
+        Text(label,style=MaterialTheme.typography.labelLarge,color=color)
+    }
+}
+
+@Composable private fun InputStatus(status:Status) {
+    val (color,text) = when(status) {
+        Status.CONNECTED -> Color(0xff21ad77) to tr("TouchController 已启用","TouchController active")
+        Status.WAITING -> Color(0xffed982b) to tr("TouchController 未连接 · 使用内置触控","TouchController offline · Built-in controls")
+        Status.BUILTIN -> Color(0xff478fe8) to tr("内置触控","Built-in controls")
+    }
+    Row(Modifier.fillMaxWidth().background(color.copy(alpha=.12f),shape).padding(10.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(9.dp).background(color,CircleShape))
+        Text(text,style=MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Composable private fun ToggleRow(name:String, checked:Boolean, set:(Boolean)->Unit) {
@@ -177,7 +239,8 @@ object TouchQuickSettings {
         var gestures by remember { mutableStateOf(!PREF_DISABLE_GESTURES) }
         var grab by remember { mutableStateOf(PREF_MOUSE_GRAB_FORCE) }
         var pan by remember { mutableStateOf(PREF_KEYBOARD_PANNING) }
-        val mod = net.kdt.pojavlaunch.utils.TouchControllerUtils.isConnected()
+        val status by TouchInput.status.collectAsState()
+        val mod = status == Status.CONNECTED
         Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp)) {
             TabRow(tab) {
                 listOf(tr("按键","Controls"),tr("画面","Video"),tr("输入","Input")).forEachIndexed { index,label ->
@@ -188,9 +251,15 @@ object TouchQuickSettings {
                 verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 when(tab) {
                     0 -> {
+                        InputStatus(status)
+                        TouchSupport(host.intent.getStringExtra(MainActivity.INTENT_MINECRAFT_VERSION)
+                            ?: LauncherProfiles.mainProfileJson?.profiles?.get(profileId)?.lastVersionId)
                         ModePicker(current) { current=it }
-                        if (mod || state.autoInstall!=current.autoInstall)
-                            Text(tr("模组布局重启游戏后生效","Restart to apply mod layout"),color=palette.primary)
+                        if (state.source != current.source || state.autoInstall != current.autoInstall ||
+                            state.style != current.style || (mod && (state.mode != current.mode ||
+                            state.size != current.size || state.opacity != current.opacity)) ||
+                            (state.mode == TouchPresets.CUSTOM && current.mode != state.mode))
+                            Text(tr("重启游戏后切换模组设置","Restart the game to apply mod changes"),color=palette.primary)
                         if(current.mode!=TouchPresets.CUSTOM) {
                             TouchSlider(tr("按键大小","Button size"),current.size,75..125) {current=current.copy(size=it)}
                             TouchSlider(tr("不透明度","Opacity"),current.opacity,30..100) {current=current.copy(opacity=it)}
