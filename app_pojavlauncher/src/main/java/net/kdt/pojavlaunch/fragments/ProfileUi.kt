@@ -53,16 +53,15 @@ class ProfileUi {
                         Field(tr("配置名称", "Profile name"), name) { name = it; profile.name = it }
                     }
                     Choice(tr("游戏版本", "Game version"), versionLabel(version)) { f.chooseVersion() }
-                    val loader = listOf("NeoForge", "Forge", "Fabric", "Quilt", "OptiFine").firstOrNull {
-                        version.contains(it, ignoreCase = true)
-                    } ?: if (version.matches(Regex("[0-9.]+")) || version.startsWith("latest-"))
-                        tr("原版", "Vanilla") else tr("未识别", "Unknown")
+                    val info = versionInfo(version)
+                    val loader = info?.loaderBadge() ?: tr("未识别", "Unknown")
+                    val loaderDetails = listOfNotNull(loader, info?.loaderVersion).joinToString(" ")
                     Row(Modifier.fillMaxWidth().background(palette.secondaryContainer, RoundedCornerShape(14.dp))
                         .clickable { f.go(ProfileTypeSelectFragment::class.java, ProfileTypeSelectFragment.TAG) }
                         .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(tr("模组加载器", "Mod loader"), style = MaterialTheme.typography.labelMedium)
-                            Text(loader, fontWeight = FontWeight.Bold)
+                            Text(loaderDetails, fontWeight = FontWeight.Bold)
                         }
                         Text(tr("新建模组版本", "New modded profile"), color = palette.primary)
                         Icon(Icons.Default.KeyboardArrowRight, null, tint = palette.primary)

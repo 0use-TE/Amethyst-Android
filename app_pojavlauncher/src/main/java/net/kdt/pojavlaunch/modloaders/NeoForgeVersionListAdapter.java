@@ -46,7 +46,7 @@ public class NeoForgeVersionListAdapter extends BaseExpandableListAdapter implem
     private static final Pattern VERSION = Pattern.compile(
             "^([0-9]{1,2})\\.([0-9]{1,3})\\.([0-9]{1,4})(?:\\.[0-9]+)?(?:[-+].*)?$");
 
-    static String minecraftVersion(String loaderVersion) {
+    public static String minecraftVersion(String loaderVersion) {
         Matcher parts = VERSION.matcher(loaderVersion);
         if (!parts.matches()) return null;
         String major = parts.group(1);

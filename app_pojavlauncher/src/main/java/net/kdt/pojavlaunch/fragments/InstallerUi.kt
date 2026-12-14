@@ -72,7 +72,10 @@ import java.io.File
                 if(open) items(shown) { j ->
                     val text=remember(adapter,i,j) { (adapter.getChildView(i,j,false,null,parent) as TextView).text.toString() }
                     TextButton(onClick={choose(i,j)},enabled=!disabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text(text,Modifier.weight(1f).padding(start=18.dp));Icon(Icons.Default.KeyboardArrowRight,null)
+                        val info = if (adapter is VersionListAdapter) versionInfo(text) else null
+                        Text(info?.minecraft ?: text, Modifier.weight(1f).padding(start = 18.dp))
+                        info?.loader?.let { VersionBadge(it) }
+                        Icon(Icons.Default.KeyboardArrowRight,null)
                     }
                 }
             }
@@ -159,20 +162,23 @@ class InstallerUi {
         if (downloading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (games.isEmpty()) Text(tr("没有可用版本", "No versions available"))
         if (!downloading && games.isNotEmpty()) {
-            OptionList("Minecraft", games, game) { game = it; loader = "" }
-            if (group >= 0) OptionList("NeoForge", loaders, loader) { loader = it }
+            OptionList(tr("Minecraft 版本", "Minecraft version"), games, game) { game = it; loader = "" }
+            if (group >= 0) {
+                OptionList("NeoForge", loaders, loader, dialogTitle = "Minecraft $game · NeoForge") { loader = it }
+            }
         }
         Button(onClick = { install(loader) }, enabled = !downloading && loader in loaders,
             modifier = Modifier.fillMaxWidth()) { Text(tr("安装", "Install")) }
     }) {}
 }
 
-@Composable internal fun OptionList(title:String, options:List<String>, value:String, select:(String)->Unit) {
+@Composable internal fun OptionList(title:String, options:List<String>, value:String,
+                                    dialogTitle:String = title, select:(String)->Unit) {
     var open by remember { mutableStateOf(false) }
     Entry(Icons.Default.List,title,value,click={if(options.isNotEmpty()) open=true})
     if(open) {
         var filter by remember { mutableStateOf("") }
-        AlertDialog(onDismissRequest={open=false},title={Text(title)},text={
+        AlertDialog(onDismissRequest={open=false},title={Text(dialogTitle)},text={
             Column {
                 if(options.size>10) OutlinedTextField(filter,{filter=it},singleLine=true,label={Text(tr("搜索","Search"))})
                 LazyColumn(Modifier.heightIn(max=360.dp)) {

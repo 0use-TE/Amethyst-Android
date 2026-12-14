@@ -115,7 +115,8 @@ class LauncherUi {
             val addVersion={ f.go(ProfileTypeSelectFragment::class.java,ProfileTypeSelectFragment.TAG) }
             val settings={ f.go(LauncherPreferenceFragment::class.java,LauncherActivity.SETTING_FRAGMENT_TAG) }
             val profile=profiles[active]
-            val version=label(profile)
+            val version=versionLabel(profile?.lastVersionId)
+            val loader=versionInfo(profile?.lastVersionId)?.loaderBadge()
             val who={ if(names.isEmpty()) addAccount() else page=3 }
             val which={ if(ids.isEmpty()) addVersion() else page=1 }
             val titles=listOf(tr("首页","Home"),tr("版本","Versions"),tr("模组","Mods"),tr("账号","Accounts"),tr("工具","Tools"))
@@ -155,14 +156,15 @@ class LauncherUi {
                         Box(Modifier.weight(1f).widthIn(max=1000.dp).fillMaxWidth().padding(horizontal=pad)) {
                             key(page) {
                                 when(page) {
-                                    0 -> HomePane(accountName,kind,version,profile?.name,phone,short,busy,who,which) {
+                                    0 -> HomePane(accountName,kind,version,loader,profile?.name,phone,short,busy,who,which) {
                                         when { current==null -> addAccount();profile==null -> addVersion();else -> f.play() }
                                     }
                                     1 -> Panel(tr("游戏版本","Versions"),tr("新建","New"),addVersion) {
                                         ids.forEach { id ->
                                             val item=profiles[id]
                                             val pick={versions.setProfileSelection(adapter.resolveProfileIndex(id));revision++}
-                                            Entry(Icons.Default.List,label(item),profileName(item?.name),id==active,
+                                            Entry(Icons.Default.List,versionLabel(item?.lastVersionId),profileName(item?.name),id==active,
+                                                badge=versionInfo(item?.lastVersionId)?.loaderBadge(),
                                                 click={pick();page=0},action={
                                                     IconButton(onClick={pick();versions.openProfileEditor(host)}) {
                                                         Icon(Icons.Default.Edit,tr("编辑","Edit"))
@@ -315,12 +317,17 @@ class LauncherUi {
     }
 }
 
-@Composable private fun label(item:MinecraftProfile?) = versionLabel(item?.lastVersionId)
+@Composable internal fun versionInfo(id: String?): InstalledVersion? =
+    id?.takeIf { it.isNotBlank() && it != "Unknown" }?.let { remember(it) { installedVersion(it) } }
+
+@Composable internal fun InstalledVersion.loaderBadge(): String =
+    loader ?: tr("原版", "Vanilla")
+
 @Composable internal fun versionLabel(name:String?)=when(name){
     null,"","Unknown" -> tr("选择版本","Choose version")
     "latest-release" -> tr("最新正式版","Latest release")
     "latest-snapshot" -> tr("最新快照","Latest snapshot")
-    else -> name
+    else -> versionInfo(name)?.minecraft ?: name
 }
 @Composable internal fun profileName(name:String?)=when(name){
     null,"","New","(Default)" -> tr("默认配置","Default profile")
@@ -370,7 +377,7 @@ class LauncherUi {
 }
 
 @Composable internal fun Entry(icon:ImageVector,title:String,detail:String="",selected:Boolean=false,
-    click:()->Unit,action:(@Composable ()->Unit)?=null){
+    click:()->Unit,badge:String?=null,action:(@Composable ()->Unit)?=null){
     Row(Modifier.fillMaxWidth().clip(shape).background(palette.surface)
         .then(if(selected)Modifier.border(1.5.dp,palette.primary,shape) else Modifier)
         .clickable(onClick=click).heightIn(min=64.dp).padding(start=14.dp,end=8.dp,top=10.dp,bottom=10.dp),
@@ -379,13 +386,22 @@ class LauncherUi {
             Icon(icon,null,Modifier.size(21.dp),tint=palette.primary)
         }
         Column(Modifier.weight(1f).padding(horizontal=12.dp)){
-            Text(title,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title, modifier = Modifier.weight(1f, fill = false), fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (badge != null) VersionBadge(badge)
+            }
             if(detail.isNotEmpty())Text(detail,fontSize=12.sp,lineHeight=18.sp,color=palette.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         if(selected)Icon(Icons.Default.Check,tr("已选择","Selected"),tint=palette.primary)
         if(action!=null)action() else if(!selected)Icon(Icons.Default.KeyboardArrowRight,null,tint=palette.onSurfaceVariant)
     }
 }
+@Composable internal fun VersionBadge(text: String) {
+    Text(text, Modifier.clip(shape).background(palette.secondaryContainer).padding(horizontal = 6.dp, vertical = 2.dp),
+        color = palette.onSecondaryContainer, fontSize = 10.sp, maxLines = 1)
+}
+
 @Composable private fun Primary(title:String,enabled:Boolean,click:()->Unit){
     Button(onClick=click,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),shape=shape,
         colors=ButtonDefaults.buttonColors(containerColor=accent,contentColor=Color.White)){
@@ -393,7 +409,7 @@ class LauncherUi {
         Text(title,Modifier.padding(start=8.dp),fontSize=17.sp,fontWeight=FontWeight.Bold)
     }
 }
-@Composable private fun HomePane(user:String,kind:String,version:String,profile:String?,phone:Boolean,short:Boolean,
+@Composable private fun HomePane(user:String,kind:String,version:String,loader:String?,profile:String?,phone:Boolean,short:Boolean,
     busy:Boolean,who:()->Unit,which:()->Unit,play:()->Unit){
     val gap=if(short)9.dp else 16.dp
     BoxWithConstraints(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){
@@ -412,7 +428,7 @@ class LauncherUi {
             }
         }
         val account:@Composable ()->Unit={Entry(Icons.Default.Person,user,kind,click=who)}
-        val game:@Composable ()->Unit={Entry(Icons.Default.List,version,profileName(profile),click=which)}
+        val game:@Composable ()->Unit={Entry(Icons.Default.List,version,profileName(profile),click=which,badge=loader)}
         val button:@Composable ()->Unit={Primary(if(busy)tr("准备中…","Preparing…") else tr("启动游戏","Play"),!busy,play)}
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical=gap),verticalArrangement=Arrangement.spacedBy(gap)){
             if(side){
