@@ -97,9 +97,9 @@ object UsbControl {
                     val profile = onMain(host) { LauncherProfiles.mainProfileJson.profiles[profileId] }
                         ?: error("Unknown profile ID")
                     val mods = File(Tools.getGameDirPath(profile), "mods")
-                    if (req.str("action") == "mods") ModFiles.scan(mods).map {
+                    if (req.str("action") == "mods") ModFiles.scan(mods,installedVersion(profile.lastVersionId.orEmpty()).minecraft).map {
                         mapOf("name" to it.title, "file" to it.file.name, "version" to it.version,
-                            "enabled" to it.enabled, "ids" to it.ids)
+                            "enabled" to it.enabled, "ids" to it.ids, "bundled" to it.bundled)
                     } else {
                         check(onMain(host) { host.hasWindowFocus() && !net.kdt.pojavlaunch.progresskeeper.ProgressKeeper.hasOngoingTasks() }) {
                             "Open the launcher and wait for active tasks before importing"

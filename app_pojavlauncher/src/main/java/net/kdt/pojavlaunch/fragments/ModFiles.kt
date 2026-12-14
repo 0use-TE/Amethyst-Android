@@ -9,7 +9,8 @@ import java.util.zip.ZipFile
 internal data class LocalMod(
     val file: File, val title: String = file.name.removeSuffix(".disabled").removeSuffix(".jar"),
     val version: String = "", val ids: Set<String> = emptySet(), val loaders: Set<String> = emptySet(),
-    val needs: Set<String> = emptySet(), val game: String = "", val logo: String = "", val invalid: Boolean = false
+    val needs: Set<String> = emptySet(), val game: String = "", val logo: String = "", val invalid: Boolean = false,
+    val bundled: Set<String> = emptySet()
 ) {
     val enabled get() = file.name.endsWith(".jar", true)
     fun issues(counts: Map<String,Int>, loader: String, mc: String): List<String> {
@@ -19,7 +20,7 @@ internal data class LocalMod(
             !(loader=="Quilt" && "Fabric" in loaders)) warnings.add("适用 " + loaders.joinToString())
         if (mc.isNotEmpty() && !matchesGame(game, mc)) warnings.add("需要 MC $game")
         if (enabled) {
-            val provided = counts.keys
+            val provided = counts.keys + bundled
             val missing = needs - provided - setOf("minecraft","java","forge","neoforge","fabricloader","quilt_loader","fabric-loader")
             if (missing.isNotEmpty()) warnings.add("缺少 " + missing.joinToString())
             if (ids.any { (counts[it] ?: 0)>1 }) warnings.add("模组 ID 重复")
@@ -28,7 +29,7 @@ internal data class LocalMod(
     }
 }
 
-private fun matchesGame(range: String, mc: String): Boolean {
+internal fun matchesGame(range: String, mc: String): Boolean {
     if (!mc.matches(Regex("[0-9.]+"))) return true
     fun number(v: String) = v.split('.').foldIndexed(0L) { i, n, part ->
         n + (part.toLongOrNull() ?: 0) * listOf(1000000,1000,1).getOrElse(i) { 0 }
@@ -71,7 +72,7 @@ internal object ModFiles {
         val entry = getEntry(path) ?: return null
         return getInputStream(entry).use { String(it.bounded(1024*1024), Charsets.UTF_8) }
     }
-    fun read(file: File): LocalMod = try {
+    @JvmOverloads fun read(file: File, mc: String = ""): LocalMod = try {
         ZipFile(file).use { zip ->
             val ids = linkedSetOf<String>()
             val needs = linkedSetOf<String>()
@@ -147,15 +148,27 @@ internal object ModFiles {
             }
             if (version.startsWith("$")) version = zip.content("META-INF/MANIFEST.MF")?.lineSequence()
                 ?.firstOrNull { it.startsWith("Implementation-Version:") }?.substringAfter(':')?.trim().orEmpty()
-            LocalMod(file,title.ifBlank { LocalMod(file).title },version,ids-"",loaders,needs-"",game,logo)
+            val bundled = if (zip.entries().asSequence().any { it.name.endsWith(".jar",true) })
+                try { NestedMods(mc,loaders).providers(zip) } catch (_: Exception) { emptySet() }
+            else emptySet()
+            LocalMod(file,title.ifBlank { LocalMod(file).title },version,ids-"",loaders,needs-"",game,logo,
+                bundled=bundled - ids)
         }
     } catch (_: Exception) { LocalMod(file,invalid=true) }
 
-    fun scan(dir: File): List<LocalMod> {
+    fun dependencyCounts(mods: List<LocalMod>): Map<String,Int> {
+        val active = mods.filter { it.enabled && !it.invalid }
+        val counts = active.flatMap { it.ids }.groupingBy { it }.eachCount().toMutableMap()
+        // Shared bundled libraries satisfy dependencies without duplicating standalone mods.
+        active.forEach { mod -> mod.bundled.forEach { counts.getOrPut(it) { 1 } } }
+        return counts
+    }
+
+    @JvmOverloads fun scan(dir: File, mc: String = ""): List<LocalMod> {
         if (!dir.exists()) return emptyList()
         val files = dir.listFiles() ?: throw IOException("无法读取模组目录")
         return files.filter { it.isFile && (it.name.endsWith(".jar",true) || it.name.endsWith(".jar.disabled",true)) }
-            .map(::read).sortedBy { it.title.lowercase() }
+            .map { read(it,mc) }.sortedBy { it.title.lowercase() }
     }
 
     fun toggle(mod: LocalMod) {

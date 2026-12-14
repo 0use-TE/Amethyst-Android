@@ -58,10 +58,10 @@ object TouchInstaller {
             }
             prefs.edit().putStringSet(game.absolutePath, owned.toSet()).commit()
             if (!enabled || files.isEmpty()) return
-            val local = ModFiles.scan(mods)
-            if (local.any { "touchcontroller" in it.ids || it.file.name.contains("touchcontroller", true) }) return
+            val local = ModFiles.scan(mods,info.minecraft)
+            if (local.any { "touchcontroller" in it.ids || (it.enabled && "touchcontroller" in it.bundled) || it.file.name.contains("touchcontroller", true) }) return
             val pending = files.filter { (mod, item) ->
-                val existing = local.filter { mod in it.ids || it.file.name.startsWith("$mod-", true) }
+                val existing = local.filter { mod in it.ids || (it.enabled && mod in it.bundled) || it.file.name.startsWith("$mod-", true) }
                 if (existing.any { !it.enabled } || File(mods, item.name + ".disabled").exists()) return
                 existing.isEmpty()
             }

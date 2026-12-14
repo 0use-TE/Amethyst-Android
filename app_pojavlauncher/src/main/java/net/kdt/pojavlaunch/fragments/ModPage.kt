@@ -94,15 +94,15 @@ private fun detectVersion(id: String): Pair<String,String> {
     val store=remember(loader,mc,provider,cf) { ModStore(loader,mc,if(provider==1) cf.trim() else "") }
     val enabled=remember(mods) { mods.filter { it.enabled } }
     val issues=remember(mods,detectedLoader,detectedMc) {
-        val counts=enabled.flatMap { it.ids }.groupingBy { it }.eachCount()
+        val counts=ModFiles.dependencyCounts(mods)
         mods.associateWith { it.issues(counts,detectedLoader,detectedMc) }
     }
     val locked=busy || gameBusy
     suspend fun reload() {
-        mods=withContext(Dispatchers.IO) { ModFiles.scan(dir) }
+        mods=withContext(Dispatchers.IO) { ModFiles.scan(dir,detectedMc) }
         updates=emptyList()
     }
-    LaunchedEffect(dir) {
+    LaunchedEffect(dir,profile.lastVersionId) {
         try {
             val detected=withContext(Dispatchers.IO) { runCatching { detectVersion(profile.lastVersionId.orEmpty()) }.getOrDefault("" to "") }
             detectedLoader=detected.first
@@ -268,7 +268,7 @@ private fun detectVersion(id: String): Pair<String,String> {
     detail?.let { mod ->
         fun close(){detail=null;deleting=false}
         AlertDialog(onDismissRequest={close()},title={Text(if(deleting) "删除模组？" else mod.title)},
-            text={ Text(listOf(mod.file.name,mod.ids.joinToString(),mod.needs.takeIf { it.isNotEmpty() }?.joinToString(prefix="依赖 · "),issues[mod]?.joinToString()).filterNotNull().joinToString("\n"),Modifier.verticalScroll(rememberScrollState())) },
+            text={ Text(listOf(mod.file.name,mod.ids.joinToString(),mod.bundled.takeIf { it.isNotEmpty() }?.joinToString(prefix="内置 · "),mod.needs.takeIf { it.isNotEmpty() }?.joinToString(prefix="依赖 · "),issues[mod]?.joinToString()).filterNotNull().joinToString("\n"),Modifier.verticalScroll(rememberScrollState())) },
             confirmButton={TextButton(onClick={
                 if(!deleting) deleting=true else {
                     close()
