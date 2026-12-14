@@ -8,9 +8,10 @@ import android.widget.ExpandableListAdapter;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class NeoForgeVersionListAdapter extends BaseExpandableListAdapter implements ExpandableListAdapter {
     private final List<String> mGameVersions;
@@ -23,16 +24,8 @@ public class NeoForgeVersionListAdapter extends BaseExpandableListAdapter implem
         mGameVersions = new ArrayList<>();
         mNeoForgeVersions = new ArrayList<>();
         for(String version : neoforgeVersions) {
-            String[] parts = version.split("\\.");
-            String gameVersion;
-            try {
-                if (Integer.parseInt(parts[1]) < 25) { // Actual logic for normal mcvers
-                    gameVersion = "1." + parts[0] + "." + parts[1];
-                } else gameVersion = parts[0] + "." + parts[1];
-            } catch (NumberFormatException ignored) {
-                // Handling for april fools version
-                gameVersion = parts[0] + "." + parts[1];
-            }
+            String gameVersion = minecraftVersion(version);
+            if (gameVersion == null) continue;
             List<String> versionList;
             int gameVersionIndex = mGameVersions.indexOf(gameVersion);
             if(gameVersionIndex != -1) versionList = mNeoForgeVersions.get(gameVersionIndex);
@@ -50,6 +43,22 @@ public class NeoForgeVersionListAdapter extends BaseExpandableListAdapter implem
             Collections.reverse(mNeoForgeVersion);
         }
     }
+    private static final Pattern VERSION = Pattern.compile(
+            "^([0-9]{1,2})\\.([0-9]{1,3})\\.([0-9]{1,4})(?:\\.[0-9]+)?(?:[-+].*)?$");
+
+    static String minecraftVersion(String loaderVersion) {
+        Matcher parts = VERSION.matcher(loaderVersion);
+        if (!parts.matches()) return null;
+        String major = parts.group(1);
+        String minor = parts.group(2);
+        String patch = parts.group(3);
+        String game = Integer.parseInt(major) >= 26
+                ? major + "." + minor + ("0".equals(patch) ? "" : "." + patch)
+                : "1." + major + ("0".equals(minor) ? "" : "." + minor);
+        int preview = loaderVersion.indexOf('+');
+        return preview >= 0 ? game + "-" + loaderVersion.substring(preview + 1) : game;
+    }
+
     @Override
     public int getGroupCount() {
         return mGameVersions.size();

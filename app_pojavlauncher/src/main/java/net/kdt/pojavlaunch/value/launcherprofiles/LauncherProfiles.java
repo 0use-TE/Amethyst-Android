@@ -18,7 +18,7 @@ public class LauncherProfiles {
     public static MinecraftLauncherProfiles mainProfileJson;
     private static final File launcherProfilesFile = new File(Tools.GAME_PROFILES_FILE);
 
-    /** Reload the profile from the file, creating a default one if necessary */
+    /** Reload stored profiles. A new installation starts with an empty list. */
     public static void load(){
         if (launcherProfilesFile.exists()) {
             try {
@@ -29,13 +29,8 @@ public class LauncherProfiles {
             }
         }
 
-        // Fill with default
         if (mainProfileJson == null) mainProfileJson = new MinecraftLauncherProfiles();
         if (mainProfileJson.profiles == null) mainProfileJson.profiles = new HashMap<>();
-        if (mainProfileJson.profiles.isEmpty()) {
-            insertMinecraftProfile(MinecraftProfile.getDefaultProfile());
-            write();
-        }
 
         // External installers write new keys directly. Snapshot existing profiles on first use.
         android.content.SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;

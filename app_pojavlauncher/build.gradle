@@ -67,7 +67,7 @@ android {
         }
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
-        resValue 'string', 'launcher_display_name', 'Amethyst Android'
+        resValue 'string', 'launcher_display_name', 'Amethyst'
         externalNativeBuild {
             ndkBuild {
                 // Fix for Windows command line length limit
@@ -108,8 +108,8 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Amethyst Android"
-            resValue "string", "app_short_name", "Amethyst Android"
+            resValue "string", "app_name", "Amethyst"
+            resValue "string", "app_short_name", "Amethyst"
             resValue 'string', 'storageProviderAuthorities', "${forkApplicationId}.scoped.gamefolder"
             resValue 'string', 'application_package', forkApplicationId
         }

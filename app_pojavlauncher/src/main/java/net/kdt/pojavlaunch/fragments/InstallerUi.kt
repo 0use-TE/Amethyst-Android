@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.*
@@ -89,7 +90,9 @@ class InstallerUi {
         if(data==null) ListPage(title,{
             if(failed) Button(onClick={failed=false;Thread(f).start()}) {Text(tr("重试","Retry"))}
             else LinearProgressIndicator(Modifier.fillMaxWidth())
-        }) {} else VersionRows(title,data,downloading) { i,j -> f.install(data.getChild(i,j)) }
+        }) {} else if (f is NeoForgeInstallFragment) {
+            NeoForgePicker(data, downloading) { version -> f.install(version) }
+        } else VersionRows(title,data,downloading) { i,j -> f.install(data.getChild(i,j)) }
     }
 
     fun fabric(f:FabriclikeInstallFragment,api:FabriclikeUtils) = f.screen {
@@ -138,6 +141,30 @@ class InstallerUi {
             }
         }) {}
     }
+}
+
+@Composable private fun NeoForgePicker(
+    adapter: ExpandableListAdapter, downloading: Boolean, install: (String) -> Unit
+) {
+    val games = remember(adapter) { List(adapter.groupCount) { adapter.getGroup(it).toString() } }
+    var game by rememberSaveable { mutableStateOf("") }
+    var loader by rememberSaveable { mutableStateOf("") }
+    val group = games.indexOf(game)
+    val loaders = remember(adapter, group) {
+        if (group < 0) emptyList() else List(adapter.getChildrenCount(group)) {
+            adapter.getChild(group, it).toString()
+        }
+    }
+    ListPage("NeoForge", {
+        if (downloading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (games.isEmpty()) Text(tr("没有可用版本", "No versions available"))
+        if (!downloading && games.isNotEmpty()) {
+            OptionList("Minecraft", games, game) { game = it; loader = "" }
+            if (group >= 0) OptionList("NeoForge", loaders, loader) { loader = it }
+        }
+        Button(onClick = { install(loader) }, enabled = !downloading && loader in loaders,
+            modifier = Modifier.fillMaxWidth()) { Text(tr("安装", "Install")) }
+    }) {}
 }
 
 @Composable internal fun OptionList(title:String, options:List<String>, value:String, select:(String)->Unit) {

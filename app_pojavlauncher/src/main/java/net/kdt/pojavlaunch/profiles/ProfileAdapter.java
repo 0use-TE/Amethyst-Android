@@ -50,6 +50,7 @@ public class ProfileAdapter extends BaseAdapter {
      */
     @Override
     public Object getItem(int position) {
+        if (position < 0) return null;
         int profileListSize = mProfileList.size();
         int extraPosition = position - profileListSize;
         if(position < profileListSize){

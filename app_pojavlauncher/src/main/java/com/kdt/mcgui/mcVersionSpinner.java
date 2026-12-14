@@ -68,9 +68,9 @@ public class mcVersionSpinner extends ExtendedTextView {
     /** Set the selection AND saves it as a shared preference */
     public void setProfileSelection(int position){
         setSelection(position);
+        Object item = mProfileAdapter.getItem(position);
         LauncherPreferences.DEFAULT_PREF.edit()
-                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,
-                        mProfileAdapter.getItem(position).toString())
+                .putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, item instanceof String ? (String) item : null)
                 .apply();
     }
 
@@ -92,6 +92,8 @@ public class mcVersionSpinner extends ExtendedTextView {
     /** Reload profiles from the file, forcing the spinner to consider the new data */
     public void reloadProfiles(){
         mProfileAdapter.reloadProfiles();
+        String saved = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, "");
+        setProfileSelection(Math.max(0, mProfileAdapter.resolveProfileIndex(saved)));
     }
 
     /** Initialize various behaviors */
