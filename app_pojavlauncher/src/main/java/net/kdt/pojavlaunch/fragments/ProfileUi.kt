@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.multirt.MultiRTUtils
-import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile
 
 class ProfileUi {
@@ -94,7 +93,7 @@ class ProfileUi {
                     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (f.arguments == null) tr("编辑配置", "Edit profile") else tr("新建配置", "New profile"),
                             Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        if (f.arguments == null && LauncherProfiles.mainProfileJson.profiles.size > 1)
+                        if (f.arguments == null)
                             IconButton(onClick = { confirm = true }) {
                                 Icon(Icons.Default.Delete, tr("删除配置", "Delete profile"), tint = palette.error)
                             }

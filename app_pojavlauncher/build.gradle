@@ -6,8 +6,8 @@ plugins {
 def releaseKeystore = System.getenv("AMETHYST_SIGNING_KEYSTORE")
 def releasePassword = System.getenv("AMETHYST_SIGNING_PASSWORD")
 def forkApplicationId = providers.gradleProperty("amethystApplicationId").getOrElse("io.github.ousete.amethyst")
-def forkVersionName = providers.gradleProperty("amethystVersionName").getOrElse("1.0.1")
-def forkVersionCode = providers.gradleProperty("amethystVersionCode").getOrElse("10001").toInteger()
+def forkVersionName = providers.gradleProperty("amethystVersionName").getOrElse("1.0.2")
+def forkVersionCode = providers.gradleProperty("amethystVersionCode").getOrElse("10002").toInteger()
 
 def getCFApiKey = {
     String key = System.getenv("CURSEFORGE_API_KEY");

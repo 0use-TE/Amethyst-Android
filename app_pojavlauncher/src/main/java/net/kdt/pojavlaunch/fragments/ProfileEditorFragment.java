@@ -68,9 +68,8 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
     }
 
     void deleteProfile() {
-        if(LauncherProfiles.mainProfileJson.profiles.size() > 1){
+        if (LauncherProfiles.mainProfileJson.profiles.remove(mProfileKey) != null) {
             ProfileIconCache.dropIcon(mProfileKey);
-            LauncherProfiles.mainProfileJson.profiles.remove(mProfileKey);
             LauncherProfiles.write();
             ExtraCore.setValue(ExtraConstants.REFRESH_VERSION_SPINNER, DELETED_PROFILE);
         }

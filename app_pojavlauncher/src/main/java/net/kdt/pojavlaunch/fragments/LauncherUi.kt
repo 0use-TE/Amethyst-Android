@@ -94,6 +94,13 @@ class LauncherUi {
             }
             val current=remember(revision,page) { accounts.selectedAccount }
             val adapter=versions.profileAdapter
+            DisposableEffect(adapter) {
+                val observer = object : android.database.DataSetObserver() {
+                    override fun onChanged() { revision++ }
+                }
+                adapter.registerDataSetObserver(observer)
+                onDispose { adapter.unregisterDataSetObserver(observer) }
+            }
             val prefs=LauncherPreferences.DEFAULT_PREF
             val active=remember(revision,page) { prefs.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE,"") }
             val profiles=LauncherProfiles.mainProfileJson.profiles
