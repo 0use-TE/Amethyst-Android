@@ -16,7 +16,7 @@ import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.util.Log;
 import android.view.View;
-import android.widget.ImageButton;
+import net.kdt.pojavlaunch.fragments.LauncherUi;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -128,8 +128,7 @@ public class LauncherActivity extends BaseActivity {
 
     private mcAccountSpinner mAccountSpinner;
     private FragmentContainerView mFragmentView;
-    private ImageButton mSettingsButton;
-    private ProgressLayout mProgressLayout;
+    private View launcherBar;
     private ProgressServiceKeeper mProgressServiceKeeper;
     private ModloaderInstallTracker mInstallTracker;
     private NotificationManager mNotificationManager;
@@ -138,8 +137,9 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
-            mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
-                    ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
+            if (f.getId() == R.id.container_fragment) {
+                launcherBar.setVisibility(LauncherUi.hasOwnBar(f) ? View.GONE : View.VISIBLE);
+            }
         }
     };
 
@@ -171,6 +171,18 @@ public class LauncherActivity extends BaseActivity {
     };
 
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
+        launchSelectedGame();
+        return false;
+    };
+
+    public boolean usbLaunch(String profileId) {
+        if (!hasWindowFocus() || ProgressLayout.hasProcesses() || mAccountSpinner.getSelectedAccount() == null ||
+            LauncherProfiles.mainProfileJson == null || !LauncherProfiles.mainProfileJson.profiles.containsKey(profileId)) return false;
+        LauncherPreferences.DEFAULT_PREF.edit().putString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, profileId).apply();
+        return launchSelectedGame();
+    }
+
+    private boolean launchSelectedGame() {
         if(ProgressLayout.hasProcesses()){
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return false;
@@ -190,6 +202,12 @@ public class LauncherActivity extends BaseActivity {
         if(mAccountSpinner.getSelectedAccount() == null){
             Toast.makeText(this, R.string.no_saved_accounts, Toast.LENGTH_LONG).show();
             ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
+            return false;
+        }
+
+        File instance = Tools.getGameDirPath(prof);
+        if (!instance.isDirectory() && !instance.mkdirs()) {
+            Tools.dialog(this, getString(R.string.global_error), instance.getAbsolutePath());
             return false;
         }
 
@@ -223,7 +241,7 @@ public class LauncherActivity extends BaseActivity {
                 String jsonPath = LWJGL3ifyUtils.getJsonPath(LWJGL3ifyUtils.getProfileID(lwjgl3ifyJar));
                 File lwjgl3ifyClientJar = new File(jsonPath.replace(".json", ".jar"));
                 if (!lwjgl3ifyClientJar.exists()){
-                    if (mAccountSpinner.getSelectedAccount().isLocal() || !isOnline(this)){
+                    if (!isOnline(this)){
                         Tools.dialogOnUiThread(this, R.string.global_error, R.string.mc_download_failed);
                         return false;
                     }
@@ -258,8 +276,8 @@ public class LauncherActivity extends BaseActivity {
                 normalizedVersionId,
                 new ContextAwareDoneListener(this, normalizedVersionId)
         );
-        return false;
-    };
+        return true;
+    }
 
     private final TaskCountListener mDoubleLaunchPreventionListener = taskCount -> {
         // Hide the notification that starts the game if there are tasks executing.
@@ -331,8 +349,7 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
-        mSettingsButton.setOnClickListener(mSettingButtonListener);
-        ProgressKeeper.addTaskCountListener(mProgressLayout);
+
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
 
@@ -342,11 +359,6 @@ public class LauncherActivity extends BaseActivity {
 
         mInstallTracker = new ModloaderInstallTracker(this);
 
-        mProgressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
-        mProgressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
-        mProgressLayout.observe(ProgressLayout.INSTALL_MODPACK);
-        mProgressLayout.observe(ProgressLayout.AUTHENTICATE_MICROSOFT);
-        mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
     }
 
     @Override
@@ -354,6 +366,8 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
+        try { net.kdt.pojavlaunch.fragments.UsbControl.start(this); }
+        catch (java.io.IOException e) { android.util.Log.w("UsbControl", "Cannot open USB interface", e); }
     }
 
     @Override
@@ -371,9 +385,8 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        net.kdt.pojavlaunch.fragments.UsbControl.stop();
         super.onDestroy();
-        mProgressLayout.cleanUpObservers();
-        ProgressKeeper.removeTaskCountListener(mProgressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.removeExtraListenerFromValue(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
@@ -393,6 +406,8 @@ public class LauncherActivity extends BaseActivity {
             }
         }
 
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+        if (current instanceof MainMenuFragment && ((MainMenuFragment) current).returnHome()) return;
         // Check if we are at the root then
         if(getVisibleFragment("ROOT") != null){
             finish();
@@ -440,12 +455,9 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void showNotificationPermissionReasoning() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.notification_permission_dialog_title)
-                .setMessage(R.string.notification_permission_dialog_text)
-                .setPositiveButton(android.R.string.ok, (d, w) -> askForNotificationPermission(null))
-                .setNegativeButton(android.R.string.cancel, (d, w)-> handleNoNotificationPermission())
-                .show();
+        net.kdt.pojavlaunch.fragments.LauncherDialogs.prompt(this, getString(R.string.notification_permission_dialog_title),
+            getString(R.string.notification_permission_dialog_text), android.R.string.ok, () -> askForNotificationPermission(null),
+            this::handleNoNotificationPermission);
     }
 
     private void handleNoNotificationPermission() {
@@ -485,8 +497,9 @@ public class LauncherActivity extends BaseActivity {
     /** Stuff all the view boilerplate here */
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
-        mSettingsButton = findViewById(R.id.setting_button);
+        launcherBar = findViewById(R.id.launcher_bar);
+        LauncherUi.bindBar(this, findViewById(R.id.launcher_bar), mSettingButtonListener);
         mAccountSpinner = findViewById(R.id.account_spinner);
-        mProgressLayout = findViewById(R.id.progress_layout);
+        LauncherUi.progress(findViewById(R.id.progress_layout));
     }
 }

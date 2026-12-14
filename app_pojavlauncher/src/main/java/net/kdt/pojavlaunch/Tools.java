@@ -316,7 +316,7 @@ public final class Tools {
     public static void deleteSodiumMods() {
         File modsDir = new File(getGameDir(), "mods");
         File[] mods = modsDir.listFiles(file -> file.isFile() && file.getName().endsWith(".jar"));
-        if(mods == null) ;
+        if(mods == null) return;
         for(File file : mods) {
             String name = file.getName().toLowerCase();
             if(name.contains("sodium") ||
@@ -430,6 +430,7 @@ public final class Tools {
         }
         LauncherProfiles.load();
         File gamedir = Tools.getGameDirPath(minecraftProfile);
+        if (!gamedir.isDirectory() && !gamedir.mkdirs()) throw new IOException("Cannot create " + gamedir);
         startControllableMitigation(activity, gamedir);
         startOldLegacy4JMitigation(activity, gamedir);
         if(affectedByLTWRenderDistanceIssue()) {
@@ -455,6 +456,9 @@ public final class Tools {
 
         // Pre-process specific files
         disableSplash(gamedir);
+        List<String> externalArgs = minecraftAccount.isExternal()
+                ? net.kdt.pojavlaunch.authenticator.ExternalAuth.prepare(activity, minecraftAccount)
+                : java.util.Collections.emptyList();
         String[] launchArgs = getMinecraftClientArgs(minecraftAccount, versionInfo, gamedir);
 
         // Select the appropriate openGL version
@@ -539,6 +543,7 @@ public final class Tools {
         }
         // We use a janky lwjgl setup. We don't want more people complaining it crashes.
         if (hasSodiumMod) javaArgList.add("-Dsodium.checks.issue2561=false");
+        javaArgList.addAll(externalArgs);
         javaArgList.add(versionInfo.mainClass);
         javaArgList.addAll(Arrays.asList(launchArgs));
         // ctx.appendlnToLog("full args: "+javaArgList.toString());
@@ -799,7 +804,7 @@ public final class Tools {
     }
 
     public static String[] getMinecraftClientArgs(MinecraftAccount profile, JMinecraftVersionList.Version versionInfo, File gameDir) {
-        String username = profile.username.replace("Demo.", "");
+        String username = profile.isExternal() ? profile.username : profile.username.replace("Demo.", "");
         String versionName = versionInfo.id;
         if (versionInfo.inheritsFrom != null) {
             versionName = versionInfo.inheritsFrom;
@@ -830,7 +835,7 @@ public final class Tools {
         varArgMap.put("game_assets", Tools.ASSETS_PATH);
         varArgMap.put("game_directory", gameDir.getAbsolutePath());
         varArgMap.put("user_properties", "{}");
-        varArgMap.put("user_type", userType);
+        varArgMap.put("user_type", profile.isExternal() ? "mojang" : userType);
         varArgMap.put("version_name", versionName);
         varArgMap.put("version_type", versionInfo.type);
 
@@ -1144,11 +1149,7 @@ public final class Tools {
     }
 
     public static void dialog(final Context context, final CharSequence title, final CharSequence message) {
-        new AlertDialog.Builder(context)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        net.kdt.pojavlaunch.fragments.LauncherDialogs.prompt(context, title, message, android.R.string.ok, null, null);
     }
 
     public static void openURL(Activity act, String url) {
@@ -1547,21 +1548,7 @@ public final class Tools {
             return;
         }
 
-        // install mods with custom arguments
-        final EditText editText = new EditText(activity);
-        editText.setSingleLine();
-        editText.setHint("-jar/-cp /path/to/file.jar ...");
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle(R.string.alerttitle_installmod)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setView(editText)
-                .setPositiveButton(android.R.string.ok, (di, i) -> {
-                    Intent intent = new Intent(activity, JavaGUILauncherActivity.class);
-                    intent.putExtra("javaArgs", editText.getText().toString());
-                    activity.startActivity(intent);
-                });
-        builder.show();
+        net.kdt.pojavlaunch.fragments.LauncherDialogs.args(activity);
     }
 
     /** Display and return a progress dialog, instructing to wait */
@@ -1843,7 +1830,7 @@ public final class Tools {
     }
     public static boolean hasOnlineProfile(){
         for (MinecraftAccount accountToCheck : getAllProfiles()) {
-            if (!accountToCheck.isLocal() && !accountToCheck.isDemo()) {
+            if (!accountToCheck.isExternal() && !accountToCheck.isLocal() && !accountToCheck.isDemo()) {
                 return true;
             }
         }

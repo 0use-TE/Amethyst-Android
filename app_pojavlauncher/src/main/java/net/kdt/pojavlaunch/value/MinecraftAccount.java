@@ -20,6 +20,11 @@ import org.apache.commons.io.IOUtils;
 @SuppressWarnings("IOStreamConstructor")
 @Keep
 public class MinecraftAccount {
+    public String authServer, authName, authKey;
+
+    public boolean isExternal() { return authServer != null && authKey != null; }
+    public String storageKey() { return isExternal() ? authKey : username; }
+
     public String accessToken = "0"; // access token
     public String clientToken = "0"; // clientID: refresh and invalidate
     public String profileId = "00000000-0000-0000-0000-000000000000"; // profile UUID, for obtaining skin
@@ -46,11 +51,11 @@ public class MinecraftAccount {
     }
 
     public boolean isLocal(){
-        return accessToken.equals("0") && !username.startsWith("Demo.");
+        return !isExternal() && accessToken.equals("0") && !username.startsWith("Demo.");
     }
 
     public boolean isDemo(){
-        return username.startsWith("Demo.");
+        return !isExternal() && username.startsWith("Demo.");
     }
     
     public void updateSkinFace() {
@@ -63,6 +68,7 @@ public class MinecraftAccount {
     }
     
     public String save() throws IOException {
+        if (isExternal()) throw new IOException("Use ExternalAuth for external profiles");
         return save(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json");
     }
     
@@ -100,7 +106,7 @@ public class MinecraftAccount {
     }
 
     public Bitmap getSkinFace(){
-        if(isLocal()) return null;
+        if(isLocal() || isExternal()) return null;
 
         File skinFaceFile = getSkinFaceFile(username);
         if (!skinFaceFile.exists()) {

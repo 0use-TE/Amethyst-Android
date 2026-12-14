@@ -485,115 +485,13 @@ public class ControlLayout extends FrameLayout {
 		return jsonPath;
 	}
 
-	class OnClickExitListener implements View.OnClickListener {
-		private final AlertDialog mDialog;
-		private final EditText mEditText;
-		private final EditorExitable mListener;
-
-		public OnClickExitListener(AlertDialog mDialog, EditText mEditText, EditorExitable mListener) {
-			this.mDialog = mDialog;
-			this.mEditText = mEditText;
-			this.mListener = mListener;
-		}
-
-		@Override
-		public void onClick(View v) {
-			Context context = v.getContext();
-			if (mEditText.getText().toString().isEmpty()) {
-				mEditText.setError(context.getString(R.string.global_error_field_empty));
-				return;
-			}
-			try {
-				String jsonPath = saveToDirectory(mEditText.getText().toString());
-				Toast.makeText(context, context.getString(R.string.global_save) + ": " + jsonPath, Toast.LENGTH_SHORT).show();
-				mDialog.dismiss();
-				if(mListener != null) mListener.exitEditor();
-			} catch (Throwable th) {
-				Tools.showError(context, th, mListener != null);
-			}
-		}
-	}
-
-	public void openSaveDialog(EditorExitable editorExitable) {
-		final Context context = getContext();
-		final EditText edit = new EditText(context);
-		edit.setSingleLine();
-		edit.setText(mLayoutFileName);
-
-		AlertDialog.Builder builder = new AlertDialog.Builder(context);
-		builder.setTitle(R.string.global_save);
-		builder.setView(edit);
-		builder.setPositiveButton(android.R.string.ok, null);
-		builder.setNegativeButton(android.R.string.cancel, null);
-		if(editorExitable != null) builder.setNeutralButton(R.string.global_save_and_exit, null);
-		final AlertDialog dialog = builder.create();
-		dialog.setOnShowListener(dialogInterface -> {
-			dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-					.setOnClickListener(new OnClickExitListener(dialog, edit, null));
-			if(editorExitable != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-					.setOnClickListener(new OnClickExitListener(dialog, edit, editorExitable));
-		});
-		dialog.show();
-	}
-
-	public void openLoadDialog() {
-		AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-		builder.setTitle(R.string.global_load);
-		builder.setPositiveButton(android.R.string.cancel, null);
-
-		final AlertDialog dialog = builder.create();
-		FileListView flv = new FileListView(dialog, "json");
-		if(Build.VERSION.SDK_INT < 29)flv.listFileAt(new File(Tools.CTRLMAP_PATH));
-		else flv.lockPathAt(new File(Tools.CTRLMAP_PATH));
-		flv.setFileSelectedListener(new FileSelectedListener(){
-
-			@Override
-			public void onFileSelected(File file, String path) {
-				try {
-					loadLayout(path);
-				}catch (IOException e) {
-					Tools.showError(getContext(), e);
-				}
-				dialog.dismiss();
-			}
-		});
-		dialog.setView(flv);
-		dialog.show();
-	}
-
-	public void openSetDefaultDialog() {
-		AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-		builder.setTitle(R.string.customctrl_selectdefault);
-		builder.setPositiveButton(android.R.string.cancel, null);
-
-		final AlertDialog dialog = builder.create();
-		FileListView flv = new FileListView(dialog, "json");
-		flv.lockPathAt(new File(Tools.CTRLMAP_PATH));
-		flv.setFileSelectedListener(new FileSelectedListener(){
-
-			@Override
-			public void onFileSelected(File file, String path) {
-				try {
-					LauncherPreferences.DEFAULT_PREF.edit().putString("defaultCtrl", path).apply();
-					LauncherPreferences.PREF_DEFAULTCTRL_PATH = path;loadLayout(path);
-				}catch (IOException|JsonSyntaxException e) {
-					Tools.showError(getContext(), e);
-				}
-				dialog.dismiss();
-			}
-		});
-		dialog.setView(flv);
-		dialog.show();
-	}
-
-	public void openExitDialog(EditorExitable exitListener) {
-		AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-		builder.setTitle(R.string.customctrl_editor_exit_title);
-		builder.setMessage(R.string.customctrl_editor_exit_msg);
-		builder.setPositiveButton(R.string.global_yes, (d,w)->exitListener.exitEditor());
-		builder.setNegativeButton(R.string.global_no, (d,w)->{});
-		builder.show();
-	}
+    public void openSaveDialog(EditorExitable exit) { net.kdt.pojavlaunch.fragments.LauncherDialogs.save(this, exit); }
+    public void openLoadDialog() { net.kdt.pojavlaunch.fragments.LauncherDialogs.layouts(this, false); }
+    public void openSetDefaultDialog() { net.kdt.pojavlaunch.fragments.LauncherDialogs.layouts(this, true); }
+    public void openExitDialog(EditorExitable exit) {
+        net.kdt.pojavlaunch.fragments.LauncherDialogs.prompt(getContext(), getContext().getString(R.string.customctrl_editor_exit_title),
+                getContext().getString(R.string.customctrl_editor_exit_msg), R.string.global_yes, exit::exitEditor, null);
+    }
 
 	public boolean areControlVisible(){
 		return mControlVisible;

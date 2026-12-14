@@ -32,13 +32,26 @@ public class LauncherProfiles {
         // Fill with default
         if (mainProfileJson == null) mainProfileJson = new MinecraftLauncherProfiles();
         if (mainProfileJson.profiles == null) mainProfileJson.profiles = new HashMap<>();
-        if (mainProfileJson.profiles.size() == 0)
-            mainProfileJson.profiles.put(UUID.randomUUID().toString(), MinecraftProfile.getDefaultProfile());
-
-        // Normalize profile names from mod installers
-        if(normalizeProfileIds(mainProfileJson)){
+        if (mainProfileJson.profiles.isEmpty()) {
+            insertMinecraftProfile(MinecraftProfile.getDefaultProfile());
             write();
-            load();
+        }
+
+        // External installers write new keys directly. Snapshot existing profiles on first use.
+        android.content.SharedPreferences prefs = LauncherPreferences.DEFAULT_PREF;
+        java.util.Set<String> known = prefs == null ? null : prefs.getStringSet("known_profiles_v1", null);
+        boolean changed = false;
+        if (known != null) {
+            for (Map.Entry<String, MinecraftProfile> entry : mainProfileJson.profiles.entrySet()) {
+                if (!known.contains(entry.getKey()) && entry.getValue().gameDir == null) {
+                    entry.getValue().gameDir = instanceDirectory(UUID.randomUUID().toString());
+                    changed = true;
+                }
+            }
+        }
+        if (normalizeProfileIds(mainProfileJson) || changed) write();
+        if (prefs != null && !mainProfileJson.profiles.keySet().equals(known)) {
+            prefs.edit().putStringSet("known_profiles_v1", new java.util.HashSet<>(mainProfileJson.profiles.keySet())).apply();
         }
     }
 
@@ -60,12 +73,14 @@ public class LauncherProfiles {
         return profile;
     }
 
-    /**
-     * Insert a new profile into the profile map
-     * @param minecraftProfile the profile to insert
-     */
+    public static String instanceDirectory(String key) {
+        return "./instances/" + key;
+    }
+
     public static void insertMinecraftProfile(MinecraftProfile minecraftProfile) {
-        mainProfileJson.profiles.put(getFreeProfileKey(), minecraftProfile);
+        String key = getFreeProfileKey();
+        if (minecraftProfile.gameDir == null) minecraftProfile.gameDir = instanceDirectory(key);
+        mainProfileJson.profiles.put(key, minecraftProfile);
     }
 
     /**
@@ -101,7 +116,8 @@ public class LauncherProfiles {
         // Swap the new keys
         for(String profileKey : keys){
             MinecraftProfile currentProfile = launcherProfiles.profiles.get(profileKey);
-            insertMinecraftProfile(currentProfile);
+            String key = getFreeProfileKey();
+            launcherProfiles.profiles.put(key, currentProfile);
             launcherProfiles.profiles.remove(profileKey);
             hasNormalized = true;
         }

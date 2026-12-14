@@ -5,6 +5,8 @@
     <!-- Action bar part -->
     <!-- Languages list part -->
     <!-- Login strings -->
+    <string name="auth_microsoft_account">微软账号</string>
+    <string name="auth_offline_login">离线登录</string>
     <string name="login_online_username_hint">用户名</string>
     <string name="login_online_login_label">登录</string>
     <!-- Hint -->

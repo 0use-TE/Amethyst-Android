@@ -190,14 +190,20 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         canvas.drawLine(0, bottom, mLoginBarWidth, bottom, mLoginBarPaint);
     }
 
+    public void selectSavedAccount(String key) {
+        PojavProfile.setCurrentProfile(getContext(), key);
+        reloadAccounts(true, 0);
+    }
+
     public void removeCurrentAccount(){
         removeAccount(getSelectedItemPosition());
     }
 
-    private void removeAccount(int position) {
+    public void removeAccount(int position) {
         if(position == 0) return;
         File accountFile = new File(Tools.DIR_ACCOUNT_NEW, mAccountList.get(position)+".json");
-        if(accountFile.exists()) accountFile.delete();
+        if(accountFile.exists() && !accountFile.delete()) return;
+        net.kdt.pojavlaunch.authenticator.ExternalAuth.forget(getContext(), mAccountList.get(position));
         mAccountList.remove(position);
 
         reloadAccounts(false, 0);
@@ -257,7 +263,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             File accountFolder = new File(Tools.DIR_ACCOUNT_NEW);
             if(accountFolder.exists()){
                 for (String fileName : accountFolder.list()) {
-                    mAccountList.add(fileName.substring(0, fileName.length() - 5));
+                    if (fileName.endsWith(".json")) mAccountList.add(fileName.substring(0, fileName.length() - 5));
                 }
             }
         }
@@ -282,7 +288,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         if(!Tools.isOnline(getContext())){
             return;
         }
-        if(minecraftAccount.isLocal()) return;
+        if(minecraftAccount.isLocal() || minecraftAccount.isExternal()) return;
 
         mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
         if(minecraftAccount.isMicrosoft){
@@ -326,7 +332,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
             int spinnerPosition = selectedAccount == null
                     ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+                    : mAccountList.indexOf(selectedAccount.storageKey());
             setSelection(spinnerPosition, false);
         }
 
@@ -374,7 +380,9 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
 
             ExtendedTextView textview = convertView.findViewById(R.id.account_item);
             ImageView deleteButton = convertView.findViewById(R.id.delete_account_button);
-            textview.setText(super.getItem(position));
+            String key = super.getItem(position);
+            MinecraftAccount external = key.startsWith("ygg-") ? MinecraftAccount.load(key) : null;
+            textview.setText(external == null ? key : external.username);
 
             // Handle the "Add account section"
             if(position == 0) {

@@ -8,6 +8,8 @@
     <!-- Languages list part -->
 
     <!-- Login strings -->
+    <string name="auth_microsoft_account">Microsoft account</string>
+    <string name="auth_offline_login">Offline login</string>
     <string name="login_online_username_hint">Username</string>
     <string name="login_online_login_label">Login</string>
 

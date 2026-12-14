@@ -26,7 +26,7 @@ import fr.spse.gamepad_remapper.RemapperManager;
 import fr.spse.gamepad_remapper.RemapperView;
 
 public class GamepadMapperFragment extends Fragment implements
-        View.OnKeyListener, View.OnGenericMotionListener, AdapterView.OnItemSelectedListener {
+        View.OnKeyListener, View.OnGenericMotionListener {
     public static final String TAG = "GamepadMapperFragment";
     private final RemapperView.Builder mRemapperViewBuilder = new RemapperView.Builder(null)
             .remapA(true)
@@ -51,14 +51,13 @@ public class GamepadMapperFragment extends Fragment implements
     private RemapperManager mInputManager;
     private GamepadMapperAdapter mMapperAdapter;
     private Gamepad mGamepad;
-    public GamepadMapperFragment() {
-        super(R.layout.fragment_controller_remapper);
+    @Override public View onCreateView(@NonNull android.view.LayoutInflater inflater, @Nullable android.view.ViewGroup container, @Nullable Bundle state) {
+        return ControlUi.gamepad(this);
     }
 
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        RecyclerView buttonRecyclerView = view.findViewById(R.id.gamepad_remapper_recycler);
+    void bindController(RecyclerView buttonRecyclerView) {
+        View view = buttonRecyclerView;
+        mGamepad = null;
         mMapperAdapter = new GamepadMapperAdapter(view.getContext());
         buttonRecyclerView.setLayoutManager(new LinearLayoutManager(view.getContext()));
         buttonRecyclerView.setAdapter(mMapperAdapter);
@@ -66,12 +65,16 @@ public class GamepadMapperFragment extends Fragment implements
         buttonRecyclerView.setOnGenericMotionListener(this);
         buttonRecyclerView.requestFocus();
         mInputManager = new RemapperManager(view.getContext(), mRemapperViewBuilder);
-        Spinner grabStateSpinner = view.findViewById(R.id.gamepad_remapper_mode_spinner);
-        ArrayAdapter<String> mGrabStateAdapter = new ArrayAdapter<>(view.getContext(), R.layout.support_simple_spinner_dropdown_item);
-        mGrabStateAdapter.addAll(getString(R.string.customctrl_visibility_in_menus), getString(R.string.customctrl_visibility_ingame));
-        grabStateSpinner.setAdapter(mGrabStateAdapter);
-        grabStateSpinner.setSelection(0);
-        grabStateSpinner.setOnItemSelectedListener(this);
+    }
+
+    void mode(int value) {
+        mMapperAdapter.setGrabState(value == 1);
+    }
+
+    @Override public void onDestroyView() {
+        mExitHandler.removeCallbacks(mExitRunnable);
+        mGamepad = null;
+        super.onDestroyView();
     }
 
     private void createGamepad(View mainView, InputDevice inputDevice) {
@@ -109,14 +112,4 @@ public class GamepadMapperFragment extends Fragment implements
         return true;
     }
 
-    @Override
-    public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-        boolean grab = i == 1;
-        mMapperAdapter.setGrabState(grab);
-    }
-
-    @Override
-    public void onNothingSelected(AdapterView<?> adapterView) {
-
-    }
 }

@@ -27,13 +27,13 @@ import java.io.OutputStream;
  * An activity dedicated to importing control files.
  */
 @SuppressWarnings("IOStreamConstructor")
-public class ImportControlActivity extends Activity {
+public class ImportControlActivity extends androidx.activity.ComponentActivity {
 
     private Uri mUriData;
     private boolean mHasIntentChanged = true;
     private volatile boolean mIsFileVerified = false;
 
-    private EditText mEditText;
+    private final net.kdt.pojavlaunch.fragments.ControlImportUi editor = new net.kdt.pojavlaunch.fragments.ControlImportUi();
 
     
     @Override
@@ -46,8 +46,7 @@ public class ImportControlActivity extends Activity {
             return;
         }
 
-        setContentView(R.layout.activity_import_control);
-        mEditText = findViewById(R.id.editText_import_control_file_name);
+        setContentView(editor.content(this));
     }
 
     /**
@@ -56,6 +55,7 @@ public class ImportControlActivity extends Activity {
      */
     @Override
     protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
         if(intent != null) setIntent(intent);
         mHasIntentChanged = true;
     }
@@ -79,7 +79,7 @@ public class ImportControlActivity extends Activity {
             finishAndRemoveTask();
             return;
         }
-        mEditText.setText(trimFileName(Tools.getFileName(this, mUriData)));
+        editor.setName(trimFileName(Tools.getFileName(this, mUriData)));
         mHasIntentChanged = false;
 
         //Import and verify thread
@@ -97,12 +97,6 @@ public class ImportControlActivity extends Activity {
             });
         }).start();
 
-        //Auto show the keyboard
-        Tools.MAIN_HANDLER.postDelayed(() -> {
-            InputMethodManager imm = (InputMethodManager) getApplicationContext().getSystemService(INPUT_METHOD_SERVICE);
-            imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0);
-            mEditText.setSelection(mEditText.getText().length());
-        }, 100);
     }
 
     /**
@@ -110,7 +104,7 @@ public class ImportControlActivity extends Activity {
      * @param view the view which called the function
      */
     public void startImport(View view) {
-        String fileName = trimFileName(mEditText.getText().toString());
+        String fileName = trimFileName(editor.getName());
         //Step 1 check for suffixes.
         if(!isFileNameValid(fileName)){
             Toast.makeText(this, getText(R.string.import_control_invalid_name), Toast.LENGTH_SHORT).show();

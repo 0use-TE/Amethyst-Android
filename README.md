@@ -1,3 +1,17 @@
+# Amethyst Android · 0use-TE
+
+[项目主页](https://0use-te.github.io/Amethyst-Android/) · [下载 V1.0.0](https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.0)
+
+`independent` 是本 fork 的维护分支。它提供适配手机和平板的 Compose 界面、独立游戏实例、本地模组管理、Modrinth 下载和更新，以及可自定义地址的 Authlib-Injector 登录。正式版包名为 `io.github.ousete.amethyst`，可以与原版和之前的调试版共存。
+
+USB 自动化入口位于启动器的工具箱。启用后，连接已授权的 ADB 设备，运行 `python tools/amethyst_usb.py pair` 并输入配对码。运行 `python tools/amethyst_usb.py --help` 查看命令，或运行 `python tools/amethyst_usb.py mcp` 通过 stdio 启动 MCP 服务。
+
+正式签名通过 `AMETHYST_SIGNING_KEYSTORE` 和 `AMETHYST_SIGNING_PASSWORD` 提供，密钥别名为 `amethyst-release`。构建时可以通过 `-PamethystVersionName` 和 `-PamethystVersionCode` 指定版本。V1.0.0 发布包包含 ARM64 Java 8 和 Java 21 运行时。运行 `python tools/prepare_arm64_runtime.py` 下载并校验同版运行时，再使用 `./gradlew :app_pojavlauncher:assembleRelease` 构建。
+
+运行时来源见 [AngelAuraMC OpenJDK 构建](https://github.com/AngelAuraMC/angelauramc-openjdk-build)。内置的 Authlib-Injector 使用 AGPL-3.0，来源见 [Authlib-Injector v1.2.8](https://github.com/yushijinhun/authlib-injector/tree/v1.2.8)。
+
+## 上游项目
+
 <h1 align="center">Angel Aura Amethyst</h1>
 
 <img src="https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Amethyst logo">

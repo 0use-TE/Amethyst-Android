@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amethyst Android 独立维护版，在手机和平板上运行 Minecraft Java 版，管理模组、游戏实例和第三方账号。">
+  <meta name="color-scheme" content="dark">
+  <title>Amethyst Android · Java 版启动器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="shell top">
+    <a class="wordmark" href="./"><span aria-hidden="true">◇</span> Amethyst Android</a>
+    <nav aria-label="站点导航">
+      <a href="#features">功能</a>
+      <a href="#automation">自动化</a>
+      <a href="https://github.com/0use-TE/Amethyst-Android">GitHub</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">0use-TE · 独立维护版</p>
+        <h1>在 Android 上玩<br> Minecraft Java 版</h1>
+        <p class="intro">面向手机和平板的启动器。管理版本、模组和游戏账号，也能从电脑用 ADB 操作。</p>
+        <div class="buttons">
+          <a class="button primary" href="https://github.com/0use-TE/Amethyst-Android/releases/download/v1.0.0/Amethyst-Android-1.0.0-arm64.apk">下载 V1.0.0 APK</a>
+          <a class="button secondary" href="https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.0">发行说明</a>
+        </div>
+        <p class="platform">Android ARM64 · 随包提供 Java 8 和 Java 21</p>
+      </div>
+      <figure>
+        <img src="launcher.png" width="750" height="442" alt="平板上的 Amethyst 模组页面，显示 NeoForge 1.21.1 的 Modrinth 搜索结果">
+        <figcaption>平板横屏的模组管理页面</figcaption>
+      </figure>
+    </section>
+    <section class="section" id="features">
+      <h2>启动器功能</h2>
+      <div class="cards">
+        <article><h3>版本与实例</h3><p>支持安装原版、NeoForge、Forge、Fabric 和 Quilt。新实例默认使用独立目录。</p></article>
+        <article><h3>模组管理</h3><p>批量导入 JAR，搜索、启停和删除模组。支持 Modrinth 下载与更新，更新前自动备份。</p></article>
+        <article><h3>多账号登录</h3><p>支持微软、离线及 Authlib-Injector 第三方认证。皮肤站地址由用户添加。</p></article>
+        <article><h3>手机和平板</h3><p>Compose 界面按窗口宽度调整布局，包含版本编辑、Java 设置、手柄映射和触控布局工具。</p></article>
+      </div>
+    </section>
+    <section class="section setup" id="automation">
+      <div>
+        <h2>USB CLI 与 MCP</h2>
+        <p>列出实例、导入模组、启动游戏、读取日志或截图。在启动器「工具箱 → USB 自动化」启用后，使用 ADB 配对。</p>
+        <a class="button secondary" href="https://github.com/0use-TE/Amethyst-Android/releases/download/v1.0.0/amethyst_usb.py">下载 CLI 脚本</a>
+      </div>
+      <pre><code>python amethyst_usb.py pair
+python amethyst_usb.py profiles
+python amethyst_usb.py mcp</code></pre>
+    </section>
+    <section class="section compatibility">
+      <h2>首版验证范围</h2>
+      <p>已在 ARM64 平板验证 Minecraft 1.21.1、NeoForge、第三方认证、AutoModpack 下载及 Modrinth 更新。测试机的部分 NeoForge 依赖是手动补齐的，首次安装到进服的完整流程仍需验证。</p>
+    </section>
+  </main>
+  <footer class="shell foot">
+    <span>基于 <a href="https://github.com/AngelAuraMC/Amethyst-Android">Angel Aura Amethyst</a></span>
+    <a href="LICENSE.txt">LGPL-3.0 许可</a>
+    <a href="https://github.com/0use-TE/Amethyst-Android/tree/independent">独立维护分支</a>
+  </footer>
+</body>
+</html>

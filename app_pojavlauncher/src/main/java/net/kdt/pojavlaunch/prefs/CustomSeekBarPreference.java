@@ -103,6 +103,8 @@ public class CustomSeekBarPreference extends SeekBarPreference {
      * Set a suffix to be appended on the TextView associated to the value
      * @param suffix The suffix to append as a String
      */
+    public String getSuffix() { return mSuffix; }
+
     public void setSuffix(String suffix) {
         this.mSuffix = suffix;
     }

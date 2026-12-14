@@ -21,26 +21,9 @@ import java.io.IOException;
 
 
 public class CustomControlsActivity extends BaseActivity implements EditorExitable {
-	private DrawerLayout mDrawerLayout;
-	private ListView mDrawerNavigationView;
 	private ControlLayout mControlLayout;
 
-	@Override
-	protected void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-
-		setContentView(R.layout.activity_custom_controls);
-
-		mControlLayout = findViewById(R.id.customctrl_controllayout);
-		mDrawerLayout = findViewById(R.id.customctrl_drawerlayout);
-		mDrawerNavigationView = findViewById(R.id.customctrl_navigation_view);
-		View mPullDrawerButton = findViewById(R.id.drawer_button);
-
-		mPullDrawerButton.setOnClickListener(v -> mDrawerLayout.openDrawer(mDrawerNavigationView));
-		mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-
-		mDrawerNavigationView.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,getResources().getStringArray(R.array.menu_customcontrol_customactivity)));
-		mDrawerNavigationView.setOnItemClickListener((parent, view, position, id) -> {
+    public void action(int position) {
 			switch(position) {
 				case 0: mControlLayout.addControlButton(new ControlData("New")); break;
 				case 1: mControlLayout.addDrawer(new ControlDrawerData()); break;
@@ -66,8 +49,12 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 					}
 					break;
 			}
-			mDrawerLayout.closeDrawers();
-		});
+    }
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        mControlLayout = new ControlLayout(this);
+        setContentView(net.kdt.pojavlaunch.fragments.ControlUi.controls(this, mControlLayout));
 		mControlLayout.setModifiable(true);
 		try {
 			mControlLayout.loadLayout(LauncherPreferences.PREF_DEFAULTCTRL_PATH);

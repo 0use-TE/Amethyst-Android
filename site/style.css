@@ -1,0 +1,38 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; background: #100f18; color: #f5f2fe; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.65 }
+body { margin: 0; background: radial-gradient(ellipse at 72% 8%, #292345 0%, transparent 34%) }
+a { color: #d9ccff; text-decoration: none }
+a:hover { text-decoration: underline }
+a:focus-visible { outline: 2px solid #c1a9ff; outline-offset: 5px }
+.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto }
+.top { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #302943 }
+.wordmark { font-weight: 720; color: #faf7ff }
+.wordmark span { color: #c4a9ff; font-size: 1.35em; margin-right: .28em }
+nav, .foot { display: flex; flex-wrap: wrap; gap: 1.25rem }
+nav a, .foot { font-size: .92rem }
+.hero { padding: clamp(58px, 9vw, 112px) 0 72px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(30px, 5vw, 64px) }
+.eyebrow, figcaption, .platform { color: #bdb1d0; font-size: .9rem }
+h1 { font-size: clamp(2.35rem, 5vw, 4.1rem); font-weight: 760; line-height: 1.13; margin: 12px 0 22px; letter-spacing: -.035em }
+.intro, article p, .section > p, .setup p { color: #c7c0d6 }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: .65em 1em; border-radius: 12px; border: 1px solid transparent; font-weight: 650; text-decoration: none }
+.button:hover { text-decoration: none }
+.primary { color: #1e1338; background: #d2bcff }
+.primary:hover { background: #e0d1ff }
+.secondary { border-color: #62547a; background: #211a34 }
+.secondary:hover { background: #32264c }
+figure { margin: 0 }
+figure img { display: block; width: 100%; height: auto; border: 1px solid #5c4c78; border-radius: 18px; box-shadow: 0 24px 55px #08061299 }
+figcaption { margin-top: 12px }
+.section { padding: 40px 0; border-top: 1px solid #302943 }
+h2 { font-size: 1.8rem; margin: 0 0 16px; line-height: 1.35 }
+h3 { margin: 0; font-size: 1.12rem }
+article p { margin: 8px 0 0 }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px }
+article, pre { background: #1d192a; border: 1px solid #373047; border-radius: 15px; padding: 20px }
+.setup { display: grid; align-items: center; grid-template-columns: 1.1fr 1fr; gap: 24px }
+pre { margin: 0; overflow-x: auto; color: #e4d7ff; font: .88rem/1.9 ui-monospace, Consolas, monospace }
+.compatibility p { max-width: 68ch }
+.foot { padding: 22px 0 34px; border-top: 1px solid #302943; color: #c7c0d6 }
+@media (max-width: 760px) { .hero, .setup { grid-template-columns: 1fr } .hero { padding-block: 44px } }
+@media (max-width: 440px) { .shell { width: calc(100% - 32px) } .top { flex-wrap: wrap; padding-block: 14px; gap: 8px } .cards { grid-template-columns: 1fr } }

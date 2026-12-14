@@ -15,12 +15,12 @@ import androidx.preference.SwitchPreference;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension;
-import net.kdt.pojavlaunch.multirt.MultiRTConfigDialog;
+
 import net.kdt.pojavlaunch.prefs.CustomSeekBarPreference;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 public class LauncherPreferenceJavaFragment extends LauncherPreferenceFragment {
-    private MultiRTConfigDialog mDialogScreen;
+
     private SwitchPreference mSwitchAutoJRE;
     private final ActivityResultLauncher<Object> mVmInstallLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("xz"), (data)->{
@@ -66,10 +66,6 @@ public class LauncherPreferenceJavaFragment extends LauncherPreferenceFragment {
     }
 
     private void openMultiRTDialog() {
-        if (mDialogScreen == null) {
-            mDialogScreen = new MultiRTConfigDialog();
-            mDialogScreen.prepare(getContext(), mVmInstallLauncher);
-        }
-        mDialogScreen.show();
+        net.kdt.pojavlaunch.fragments.LauncherDialogs.runtime(requireContext(), mVmInstallLauncher);
     }
 }

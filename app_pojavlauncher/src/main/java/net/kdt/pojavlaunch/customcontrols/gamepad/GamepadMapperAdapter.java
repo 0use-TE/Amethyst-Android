@@ -100,8 +100,8 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
-        View view = layoutInflater.inflate(R.layout.item_controller_mapping, parent, false);
+        androidx.compose.ui.platform.ComposeView view = new androidx.compose.ui.platform.ComposeView(parent.getContext());
+        view.setLayoutParams(new RecyclerView.LayoutParams(-1,-2));
         return new ViewHolder(view);
     }
 
@@ -153,155 +153,30 @@ public class GamepadMapperAdapter extends RecyclerView.Adapter<GamepadMapperAdap
         }
     }
     
-    public class ViewHolder extends RecyclerView.ViewHolder implements AdapterView.OnItemSelectedListener, View.OnClickListener, CompoundButton.OnCheckedChangeListener {
-        private static final int COLOR_ACTIVE_BUTTON = 0x2000FF00;
-        private final Context mContext;
-        private final ImageView mButtonIcon;
-        private final ImageView mExpansionIndicator;
-        private final Spinner[] mKeySpinners;
-        private final View mExpandedView;
-        private final SwitchCompat mToggleableSwitch;
-        private final TextView mKeycodeLabel;
-        private int mAttachedPosition = -1;
-        private GamepadEmulatedButton mAttachedButton;
-        private short[] mKeycodes;
-
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            mContext = itemView.getContext();
-            mButtonIcon = itemView.findViewById(R.id.controller_mapper_button);
-            mExpandedView = itemView.findViewById(R.id.controller_mapper_expanded_view);
-            mExpansionIndicator = itemView.findViewById(R.id.controller_mapper_expand_button);
-            mKeycodeLabel = itemView.findViewById(R.id.controller_mapper_keycode_label);
-            mToggleableSwitch = itemView.findViewById(R.id.controller_mapper_toggleable_switch);
-            mToggleableSwitch.setOnCheckedChangeListener(this);
-            View defaultView = itemView.findViewById(R.id.controller_mapper_default_view);
-            defaultView.setOnClickListener(this);
-            mKeySpinners = new Spinner[4];
-            mKeySpinners[0] = itemView.findViewById(R.id.controller_mapper_key_spinner1);
-            mKeySpinners[1] = itemView.findViewById(R.id.controller_mapper_key_spinner2);
-            mKeySpinners[2] = itemView.findViewById(R.id.controller_mapper_key_spinner3);
-            mKeySpinners[3] = itemView.findViewById(R.id.controller_mapper_key_spinner4);
-            for(Spinner spinner : mKeySpinners) {
-                spinner.setAdapter(mKeyAdapter);
-                spinner.setOnItemSelectedListener(this);
-            }
+    public class ViewHolder extends RecyclerView.ViewHolder {
+        private final net.kdt.pojavlaunch.fragments.PadRow row;
+        private int position = -1;
+        ViewHolder(androidx.compose.ui.platform.ComposeView view) {
+            super(view);
+            row = new net.kdt.pojavlaunch.fragments.PadRow(view);
         }
+
         private void attach(int index) {
-            RebinderButton rebinderButton = mRebinderButtons[index];
-            mExpandedView.setVisibility(View.GONE);
-            mButtonIcon.setImageResource(rebinderButton.iconResourceId);
-            String buttonName = mContext.getString(rebinderButton.localeResourceId);
-            mButtonIcon.setContentDescription(buttonName);
-            rebinderButton.changeViewHolder(this);
-
-            GamepadEmulatedButton realButton = mRealButtons[index];
-
-            mAttachedButton = realButton;
-
-            if(realButton instanceof GamepadButton) {
-                mToggleableSwitch.setChecked(((GamepadButton)realButton).isToggleable);
-                mToggleableSwitch.setVisibility(View.VISIBLE);
-            }else {
-                mToggleableSwitch.setVisibility(View.GONE);
-            }
-
-            mKeycodes = realButton.keycodes;
-
-            int spinnerIndex;
-
-            // Populate spinners with known keycodes until we run out of keycodes
-            for(spinnerIndex = 0; spinnerIndex < mKeycodes.length; spinnerIndex++) {
-                Spinner keySpinner = mKeySpinners[spinnerIndex];
-                keySpinner.setEnabled(true);
-                short keyCode = mKeycodes[spinnerIndex];
-                int selected;
-                if(keyCode < 0) selected = keyCode + mSpecialKeycodeCount;
-                else selected = EfficientAndroidLWJGLKeycode.getIndexByValue(keyCode) + mSpecialKeycodeCount;
-                keySpinner.setSelection(selected);
-            }
-            // In case if there is too much spinners, disable the rest of them
-            for(;spinnerIndex < mKeySpinners.length; spinnerIndex++) {
-                mKeySpinners[spinnerIndex].setEnabled(false);
-            }
-            updateKeycodeLabel();
-
-            mAttachedPosition = index;
+            if (position >= 0) detach();
+            position = index;
+            RebinderButton source = mRebinderButtons[index];
+            GamepadEmulatedButton button = mRealButtons[index];
+            row.bind(source.iconResourceId, source.localeResourceId, button, mKeyAdapter, mSpecialKeycodeCount);
+            source.changeViewHolder(this);
         }
+
         private void detach() {
-            mRebinderButtons[mAttachedPosition].changeViewHolder(null);
-            mAttachedPosition = -1;
-            mAttachedButton = null;
-        }
-        private void setPressed(boolean pressed) {
-            itemView.setBackgroundColor(pressed ? COLOR_ACTIVE_BUTTON : Color.TRANSPARENT);
+            if (position >= 0 && mRebinderButtons[position].mButtonHolder == this)
+                mRebinderButtons[position].changeViewHolder(null);
+            position = -1;
         }
 
-        private void updateKeycodeLabel() {
-            StringBuilder labelBuilder = new StringBuilder();
-            boolean first = true;
-            int unspecifiedPosition = GamepadMap.UNSPECIFIED + mSpecialKeycodeCount;
-            for (Spinner keySpinner : mKeySpinners) {
-                if (keySpinner.getSelectedItemPosition() == unspecifiedPosition) continue;
-                if (!first) labelBuilder.append(" + ");
-                else first = false;
-                labelBuilder.append(keySpinner.getSelectedItem().toString());
-            }
-            if(labelBuilder.length() == 0) labelBuilder.append(mKeyAdapter.getItem(unspecifiedPosition));
-            mKeycodeLabel.setText(labelBuilder.toString());
-        }
-
-        @Override
-        public void onItemSelected(AdapterView<?> adapterView, View view, int selectionIndex, long selectionId) {
-            if(mAttachedPosition == -1) return;
-            int editedKeycodeIndex = -1;
-            for(int i = 0; i < mKeySpinners.length && i < mKeycodes.length; i++) {
-                if(!adapterView.equals(mKeySpinners[i])) continue;
-                editedKeycodeIndex = i;
-                break;
-            }
-            if(editedKeycodeIndex == -1) return;
-            int keycode_offset = selectionIndex - mSpecialKeycodeCount;
-            if(selectionIndex <= mSpecialKeycodeCount) mKeycodes[editedKeycodeIndex] = (short) (keycode_offset);
-            else mKeycodes[editedKeycodeIndex] = EfficientAndroidLWJGLKeycode.getValueByIndex(keycode_offset);
-            updateKeycodeLabel();
-            try {
-                GamepadMapStore.save();
-            }catch (Exception e) {
-                Tools.showError(adapterView.getContext(), e);
-            }
-        }
-
-        @Override
-        public void onNothingSelected(AdapterView<?> adapterView) {
-
-        }
-
-        @Override
-        public void onClick(View view) {
-            int visibility = mExpandedView.getVisibility();
-            switch (visibility) {
-                case View.INVISIBLE:
-                case View.GONE:
-                    mExpansionIndicator.setRotation(0);
-                    mExpandedView.setVisibility(View.VISIBLE);
-                    break;
-                case View.VISIBLE:
-                    mExpansionIndicator.setRotation(180);
-                    mExpandedView.setVisibility(View.GONE);
-            }
-        }
-
-        @Override
-        public void onCheckedChanged(CompoundButton compoundButton, boolean checked) {
-            if(!(mAttachedButton instanceof GamepadButton)) return;
-            ((GamepadButton)mAttachedButton).isToggleable = checked;
-            try {
-                GamepadMapStore.save();
-            }catch (Exception e) {
-                Tools.showError(compoundButton.getContext(), e);
-            }
-        }
+        private void setPressed(boolean value) { row.setPressed(value); }
     }
 
     @Override
