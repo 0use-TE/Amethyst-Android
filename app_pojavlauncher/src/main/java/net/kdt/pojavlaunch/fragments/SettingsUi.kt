@@ -111,6 +111,18 @@ internal fun attachSettings(f: LauncherPreferenceFragment) {
         if(title.isNotEmpty()) Text(title,Modifier.padding(top=10.dp),color=palette.primary,fontWeight=FontWeight.Bold)
         return
     }
+    if (p is SeekBarPreference && p.key=="resolutionRatio") {
+        val dm=LocalContext.current.resources.displayMetrics
+        var ratio by remember { mutableIntStateOf(p.value) }
+        Surface(shape=shape,color=palette.surface,modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                ResolutionPicker(ratio,maxOf(dm.widthPixels,dm.heightPixels),minOf(dm.widthPixels,dm.heightPixels)) {
+                    if(p.callChangeListener(it)) { ratio=it; p.value=it }
+                }
+            }
+        }
+        return
+    }
     val enabled=p.isEnabled && p.isSelectable
     var options by remember { mutableStateOf(false) }
     val click={

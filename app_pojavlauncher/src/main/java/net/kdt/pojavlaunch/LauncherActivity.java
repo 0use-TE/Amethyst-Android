@@ -274,7 +274,7 @@ public class LauncherActivity extends BaseActivity {
                 this,
                 mcVersion,
                 normalizedVersionId,
-                new ContextAwareDoneListener(this, normalizedVersionId)
+                new ContextAwareDoneListener(this, normalizedVersionId, selectedProfile, prof)
         );
         return true;
     }

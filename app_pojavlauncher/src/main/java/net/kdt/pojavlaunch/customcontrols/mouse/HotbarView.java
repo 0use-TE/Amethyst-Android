@@ -170,6 +170,8 @@ public class HotbarView extends View implements MCOptionUtils.MCOptionListener, 
         if(scale == mGuiScale) return;
         mGuiScale = scale;
         repositionView();
+        if (getContext() instanceof net.kdt.pojavlaunch.MainActivity && !TouchControllerUtils.isConnected())
+            ((net.kdt.pojavlaunch.MainActivity) getContext()).refreshTouchLayout();
     }
 
     @Override

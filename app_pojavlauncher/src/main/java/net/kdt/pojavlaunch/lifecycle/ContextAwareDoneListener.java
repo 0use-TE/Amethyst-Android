@@ -3,6 +3,8 @@ package net.kdt.pojavlaunch.lifecycle;
 import static net.kdt.pojavlaunch.MainActivity.INTENT_MINECRAFT_VERSION;
 
 import android.app.Activity;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+import net.kdt.pojavlaunch.fragments.TouchInstaller;
 import android.content.Context;
 import android.content.Intent;
 
@@ -19,7 +21,14 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
     private final String mErrorString;
     private final String mNormalizedVersionid;
 
-    public ContextAwareDoneListener(Context baseContext, String versionId) {
+    private final Context app;
+    private final String profileId;
+    private final MinecraftProfile profile;
+
+    public ContextAwareDoneListener(Context baseContext, String versionId, String id, MinecraftProfile selected) {
+        app = baseContext.getApplicationContext();
+        profileId = id;
+        profile = selected;
         this.mErrorString = baseContext.getString(R.string.mc_download_failed);
         this.mNormalizedVersionid = versionId;
     }
@@ -33,6 +42,7 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
 
     @Override
     public void onDownloadDone() {
+        TouchInstaller.prepare(app, profileId, profile, mNormalizedVersionid);
         ProgressKeeper.waitUntilDone(()->ContextExecutor.execute(this));
     }
 

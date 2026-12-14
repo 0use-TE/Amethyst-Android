@@ -1,0 +1,263 @@
+{
+  "forge/1.20.1": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/mgARHmaN/kotlinforforge-4.13.0-all.jar",
+      "sha512": "1a49bac34deb37bb21f8238deb121ab0bcd3dd03c4232da7fb49d7f9e14823c622f70c782d32069b85528371c534ae81dbdc17be5a578a8fcc635709e1792f90",
+      "name": "kotlinforforge-4.13.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/PaIFQcYE/TouchController-0.3.1-alpha17%2Bforge.jar",
+      "sha512": "3e66a82220c34e2c9ed8c00ec0fcb5b31185d555914ce861e1910aeecab013feb82749822a1caf74538aa06cd45cc73c9b3a8b46ad607d9fef9515110b44f48b",
+      "name": "TouchController-0.3.1-alpha17+forge.jar"
+    }
+  },
+  "neoforge/1.21.1": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/9ZlVvei8/kotlinforforge-5.13.0-all.jar",
+      "sha512": "64a26f73e3299ad09b350d3421e3f97a5ccd158d1936fb50fc57f3c88bf6fd33814568bf43a0886f79ada4be65d65d232d9e20a901833150ec5b89a01c46d459",
+      "name": "kotlinforforge-5.13.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/1.21.10": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/1.21.11": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/26.1": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/26.1.1": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/26.1.2": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/26.2": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "neoforge/26.3": {
+    "kotlinforforge": {
+      "url": "https://cdn.modrinth.com/data/ordsPcFz/versions/XGrr806v/kotlinforforge-6.6.0-all.jar",
+      "sha512": "2785858b6be494e94a2b5dfd0a7b5fd798ce7183777812bcfbb3cc860aff516dbd7f3c099bb6df65dda0a1f5af066cedca6ef4bf7ea451dec1a481c6e8187c78",
+      "name": "kotlinforforge-6.6.0-all.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/VDBT1oU7/TouchController-0.3.1-alpha17%2Bneoforge.jar",
+      "sha512": "f1e719a9ce486adecd35feccee0197e6a1f9526767ab826389218255a4c07a921ed7bc9ca2dffd80336a5487b3b08e307b32db468210b3d2ed689a7d3810b66f",
+      "name": "TouchController-0.3.1-alpha17+neoforge.jar"
+    }
+  },
+  "fabric/1.20.1": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/yrEIcolH/fabric-api-0.92.13%2B1.20.1.jar",
+      "sha512": "fbb0b2f252a5495a65a14f0a12ae850584b0504b0690aaf10442a22c518e1563456605b892889f334ac3b5c78d215c70ddb50483a463f59682689ad8997bf3ff",
+      "name": "fabric-api-0.92.13+1.20.1.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/1.21.1": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
+      "sha512": "f63299c1af20f56938b34cfdd800dceb867906cd02c4c9ff05181c5f2bf4b4511febe4e0ff47541ed22684db560974b4de93952c11cc5ea77165a7c614f26b82",
+      "name": "fabric-api-0.116.19+1.21.1.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/1.21.10": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tV4Gc0Zo/fabric-api-0.138.4%2B1.21.10.jar",
+      "sha512": "5e64c53391dfd1c059777d671c52be17a4e27a29d9bd7340ea9e3f55ce7a770b38db0a15e0966e981ee8c1b9372fb89543a278521624689268acebb85bd5c6e9",
+      "name": "fabric-api-0.138.4+1.21.10.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/1.21.11": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar",
+      "sha512": "23758d496268e905b228311dd61fe1c5409323f5ae703d618bce47f50553d1bd882aec218a831079ebf98702646a5f1e12a2c50746a6a1e04c0ddccd8f267487",
+      "name": "fabric-api-0.141.7+1.21.11.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/26.1": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha512": "297dca1f8aa84856cf828704da4507c538d2d81242b28ccac75729de72a4fcbd0bde724e8909d4fb95b47311a17fa391d1e81112594af25bfa1093801c78a6ff",
+      "name": "fabric-api-0.155.5+26.1.2.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/26.1.1": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha512": "297dca1f8aa84856cf828704da4507c538d2d81242b28ccac75729de72a4fcbd0bde724e8909d4fb95b47311a17fa391d1e81112594af25bfa1093801c78a6ff",
+      "name": "fabric-api-0.155.5+26.1.2.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/26.1.2": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+      "sha512": "297dca1f8aa84856cf828704da4507c538d2d81242b28ccac75729de72a4fcbd0bde724e8909d4fb95b47311a17fa391d1e81112594af25bfa1093801c78a6ff",
+      "name": "fabric-api-0.155.5+26.1.2.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/26.2": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar",
+      "sha512": "65591eb493e3061a1b1a626ccd97af6f40cf7d5884eea1a7ec98200b026028090ab9b922ad1f4287a1e4ada213979f928467dc474ad70e655c1a48ef462f8271",
+      "name": "fabric-api-0.161.2+26.2.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  },
+  "fabric/26.3": {
+    "fabric-api": {
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wlxCP3za/fabric-api-0.169.4%2B26.3.jar",
+      "sha512": "a6ac1670aedadd2abd16c50f96f9df762c4ad91755beadebac0e7f7b4fe000ddcb36b166825e10ba1b4049ec2547facc15320d03c7d8303768a7f2cf3af83f6f",
+      "name": "fabric-api-0.169.4+26.3.jar"
+    },
+    "fabric-language-kotlin": {
+      "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+      "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+      "name": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
+    },
+    "touchcontroller": {
+      "url": "https://cdn.modrinth.com/data/U7KwGAnT/versions/xTHCk8Zq/TouchController-0.3.1-alpha17%2Bfabric.jar",
+      "sha512": "667b20676b7a759e430c8a0707550379632f6c8897a2c3bbe973bfd037387b4b49f563ebf0e2e6d8e9174ed31884f4152166554c74b07ccdec5904426b668ccd",
+      "name": "TouchController-0.3.1-alpha17+fabric.jar"
+    }
+  }
+}

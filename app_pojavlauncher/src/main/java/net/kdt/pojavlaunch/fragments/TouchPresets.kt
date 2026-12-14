@@ -16,9 +16,9 @@ object TouchPresets {
     const val DPAD = "dpad"
     const val CUSTOM = "custom"
 
-    data class Settings(val mode: String = JOYSTICK, val size: Int = 100, val opacity: Int = 65,
+    data class Settings(val mode: String = DPAD, val size: Int = 100, val opacity: Int = 65,
                         val sensitivity: Int = 100, val inset: Int = 14, val lift: Int = 18,
-                        val autoJump: Boolean? = null)
+                        val autoJump: Boolean? = null, val autoInstall: Boolean = true)
 
     internal data class Slot(
         val icon: String, val key: Int, val x: Int, val y: Int, val size: Int,
@@ -43,13 +43,14 @@ object TouchPresets {
             p.getInt(k + "inset", fallback.inset).coerceIn(4, 40),
             p.getInt(k + "lift", fallback.lift).coerceIn(6, 80),
             if (p.contains(k + "autoJump")) p.getBoolean(k + "autoJump", true)
-            else if (hasOverride(ctx, profileId.orEmpty())) null else fallback.autoJump
+            else if (hasOverride(ctx, profileId.orEmpty())) null else fallback.autoJump,
+            p.getBoolean(k + "autoInstall", fallback.autoInstall)
         )
     }
 
     fun global(ctx: Context): Settings {
         val defaultMode = if (LauncherPreferences.PREF_DEFAULTCTRL_PATH != null &&
-            LauncherPreferences.PREF_DEFAULTCTRL_PATH != net.kdt.pojavlaunch.Tools.CTRLDEF_FILE) CUSTOM else JOYSTICK
+            LauncherPreferences.PREF_DEFAULTCTRL_PATH != net.kdt.pojavlaunch.Tools.CTRLDEF_FILE) CUSTOM else DPAD
         return read(ctx, null, Settings(mode = defaultMode))
     }
 
@@ -62,6 +63,7 @@ object TouchPresets {
     fun save(ctx: Context, profileId: String?, value: Settings) {
         val k = scope(profileId)
         prefs(ctx).edit().putString(k + "mode", value.mode)
+            .putBoolean(k + "autoInstall", value.autoInstall)
             .putInt(k + "size", value.size).putInt(k + "opacity", value.opacity)
             .putInt(k + "sensitivity", value.sensitivity).putInt(k + "inset", value.inset)
             .putInt(k + "lift", value.lift)
@@ -73,23 +75,23 @@ object TouchPresets {
         if (profileId.isBlank()) return
         val k = scope(profileId)
         val editor = prefs(ctx).edit()
-        listOf("mode", "size", "opacity", "sensitivity", "inset", "lift", "autoJump").forEach { editor.remove(k + it) }
+        listOf("mode", "size", "opacity", "sensitivity", "inset", "lift", "autoJump", "autoInstall").forEach { editor.remove(k + it) }
         editor.apply()
     }
 
     internal fun slots(mode: String): List<Slot> {
         val movement = if (mode == DPAD) listOf(
+            Slot("crouch", GLFW_KEY_LEFT_SHIFT.toInt(), 43, 43, 41),
             Slot("up", GLFW_KEY_W.toInt(), 43, 86, 41), Slot("left", GLFW_KEY_A.toInt(), 0, 43, 41),
             Slot("down", GLFW_KEY_S.toInt(), 43, 0, 41), Slot("right", GLFW_KEY_D.toInt(), 86, 43, 41)
-        ) else listOf(Slot("stick", GLFW_KEY_UNKNOWN.toInt(), 10, 8, 105))
+        ) else listOf(Slot("stick", GLFW_KEY_UNKNOWN.toInt(), 10, 8, 105),
+            Slot("crouch", GLFW_KEY_LEFT_SHIFT.toInt(), 50, 0, 42, right = true))
         return movement + listOf(
             Slot("jump", GLFW_KEY_SPACE.toInt(), 0, 0, 46, right = true),
-            Slot("crouch", GLFW_KEY_LEFT_SHIFT.toInt(), 50, 0, 42, right = true),
             Slot("attack", SPECIALBTN_MOUSEPRI, 0, 53, 48, right = true),
             Slot("use", SPECIALBTN_MOUSESEC, 54, 50, 44, right = true),
             Slot("settings", SPECIALBTN_TOUCH_SETTINGS, 0, 0, 40, right = true, top = true, menu = true),
-            Slot("bag", GLFW_KEY_E.toInt(), 46, 0, 40, right = true, top = true),
-            Slot("pause", GLFW_KEY_ESCAPE.toInt(), 92, 0, 40, right = true, top = true)
+            Slot("pause", GLFW_KEY_ESCAPE.toInt(), 46, 0, 40, right = true, top = true)
         )
     }
 
@@ -126,12 +128,14 @@ object TouchPresets {
         try {
             // Only replace our own minimal config. Once the player edits it, the mod owns it.
             val previous = prefs(ctx).getString(key, null)
-            if (config.exists() && (previous == null || config.length() > 256 || config.readText() != previous)) return
+            if (config.exists() && (previous == null || config.length() > 512 || config.readText() != previous)) return
+            val settings = resolved(ctx, id, profile)
+            if (settings.mode == CUSTOM) return
             val scale = TouchSizing.modScale(minOf(width, height), ctx.resources.displayMetrics.density,
-                resolved(ctx, id, profile).size)
+                settings.size)
             // TouchController defaults to suppressing mouse input. Android's physical
             // touchpads send camera movement through the same mouse path.
-            val json = """{"regular":{"disableMouseMove":false,"disableMouseClick":false,"disableMouseLock":false},"preset":{"type":"builtin","key":{"scale":$scale}}}"""
+            val json = """{"regular":{"disableMouseMove":false,"disableMouseClick":false,"disableMouseLock":false},"preset":{"type":"builtin","key":{"move_method":{"type":"${settings.mode}"},"opacity":${settings.opacity/100f},"scale":$scale}}}"""
             if (config.exists() && previous == json) return
             dir.mkdirs()
             val temp = java.io.File.createTempFile("scale", ".tmp", dir)
@@ -180,9 +184,17 @@ object TouchPresets {
         val scale = TouchSizing.scale(if (width > 0) net.kdt.pojavlaunch.Tools.pxToDp(width.toFloat()) else config.screenWidthDp.toFloat(),
             if (height > 0) net.kdt.pojavlaunch.Tools.pxToDp(height.toFloat()) else config.screenHeightDp.toFloat(),
             settings.size, settings.inset, settings.lift)
+        // The inventory slot follows the nine game slots, independently of the movement preset.
+        val ratio = net.kdt.pojavlaunch.utils.MCOptionUtils.getMcScale() / LauncherPreferences.PREF_SCALE_FACTOR
+        val unit = net.kdt.pojavlaunch.Tools.pxToDp(ratio)
+        val side = (20f * unit).coerceIn(32f, 56f)
+        val offset = 92f * unit
+        val available = if (width > 0) net.kdt.pojavlaunch.Tools.pxToDp(width.toFloat()) else config.screenWidthDp.toFloat()
+        val clearBar = available / 2 - offset - side < settings.inset + 128 * scale
+        val lift = if (clearBar) maxOf(settings.lift.toFloat(), side + 4f) else settings.lift.toFloat()
         for (slot in slots(settings.mode)) {
             val dx = settings.inset + slot.x * scale
-            val dy = if (slot.top) 10f else settings.lift + slot.y * scale
+            val dy = if (slot.top) 10f else lift + slot.y * scale
             val x = if (slot.right) "\${right} - px($dx)" else "px($dx)"
             val y = if (slot.top) "px($dy)" else "\${bottom} - px($dy)"
             val side = slot.size * scale
@@ -206,12 +218,19 @@ object TouchPresets {
                     absolute = true
                 })
             } else {
+                val classic = slot.icon in listOf("up", "down", "left", "right", "jump", "crouch")
                 controls.mControlDataList.add(ControlData(
                     name, intArrayOf(slot.key), x, y, side, side, false, opacity,
-                    0x9a131823.toInt(), 0x80ffffff.toInt(), 1f, 35f, true, slot.menu, false, false
+                    if (classic) 0xafa3a5ab.toInt() else 0x9a131823.toInt(), 0x80ffffff.toInt(),
+                    1f, if (classic) 2f else 20f, true, slot.menu, slot.icon in listOf("up","left","down","right"), false
                 ).apply { icon = slot.icon; useLayoutBounds = true })
             }
         }
+        val x = "\${screen_width} / 2 + px($offset)"
+        controls.mControlDataList.add(ControlData(title(ctx, "bag"), intArrayOf(GLFW_KEY_E.toInt()),
+            x, "\${bottom}", side, side, false, settings.opacity / 100f, 0xdd202126.toInt(),
+            0xffcccccc.toInt(), 1.5f, 0f, true, false, false, false
+        ).apply { icon = "bag"; useLayoutBounds = true })
         return controls
     }
 }

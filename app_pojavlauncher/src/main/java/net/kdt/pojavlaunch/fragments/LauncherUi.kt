@@ -226,7 +226,7 @@ class LauncherUi {
         }
 
         @JvmStatic fun progress(view:ComposeView) {
-            val keys=listOf(ProgressLayout.DOWNLOAD_MINECRAFT,ProgressLayout.UNPACK_RUNTIME,
+            val keys=listOf("touch-mods",ProgressLayout.DOWNLOAD_MINECRAFT,ProgressLayout.UNPACK_RUNTIME,
                 ProgressLayout.INSTALL_MODPACK,ProgressLayout.AUTHENTICATE_MICROSOFT,
                 ProgressLayout.DOWNLOAD_VERSION_LIST,ProgressLayout.EXTRACT_COMPONENTS,ProgressLayout.EXTRACT_SINGLE_FILES)
             view.setContent { Theme {

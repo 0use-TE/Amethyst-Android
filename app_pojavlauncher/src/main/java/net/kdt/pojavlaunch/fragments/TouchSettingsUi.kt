@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import net.kdt.pojavlaunch.CustomControlsActivity
 import net.kdt.pojavlaunch.MainActivity
+import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.prefs.LauncherPreferences
+import net.kdt.pojavlaunch.prefs.LauncherPreferences.*
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles
 import kotlin.math.roundToInt
 
@@ -75,10 +77,44 @@ class TouchSettingsFragment : Fragment() {
 }
 
 @Composable private fun ModePicker(settings: TouchPresets.Settings, change: (TouchPresets.Settings) -> Unit) {
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        listOf(Triple(TouchPresets.DPAD,"up",tr("方向键","D-pad")),
+            Triple(TouchPresets.JOYSTICK,"stick",tr("摇杆","Joystick")),
+            Triple(TouchPresets.CUSTOM,"settings",tr("自定义","Custom"))).forEach { (id,icon,name) ->
+            val active = settings.mode == id
+            Surface(onClick={change(settings.copy(mode=id))},modifier=Modifier.weight(1f),shape=shape,
+                color=if(active) palette.primaryContainer else palette.surfaceVariant) {
+                Column(Modifier.padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Icon(painterResource(TouchPresets.drawable(icon)),null, Modifier.size(22.dp))
+                    Text(name,style=MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+    if (settings.mode != TouchPresets.CUSTOM)
+        ToggleRow(tr("自动安装 TouchController","Auto-install TouchController"),settings.autoInstall) {
+            change(settings.copy(autoInstall=it))
+        }
+}
+
+@Composable private fun ToggleRow(name:String, checked:Boolean, set:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+        Text(name,Modifier.weight(1f))
+        Switch(checked,set)
+    }
+}
+
+@Composable internal fun ResolutionPicker(value:Int, width:Int, height:Int, change:(Int)->Unit) {
+    val w=Tools.getDisplayFriendlyRes(width,value/100f)
+    val h=Tools.getDisplayFriendlyRes(height,value/100f)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+        Text(tr("分辨率","Resolution"))
+        Text("$w × $h  ·  $value%",color=palette.primary)
+    }
+    Slider(value.toFloat(),{change((it/5).roundToInt()*5)},valueRange=25f..100f,steps=14)
     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        listOf(TouchPresets.JOYSTICK to tr("摇杆","Joystick"), TouchPresets.DPAD to tr("方向键","D-pad"),
-            TouchPresets.CUSTOM to tr("自定义","Custom")).forEach { (id,name) ->
-            FilterChip(settings.mode == id, { change(settings.copy(mode=id)) }, { Text(name) })
+        listOf(50,65,75,85,100).forEach { pct ->
+            FilterChip(value==pct,{change(pct)},{Text("$pct%")})
         }
     }
 }
@@ -99,6 +135,13 @@ class TouchSettingsFragment : Fragment() {
     val scale = TouchSizing.scale(w, h, settings.size, settings.inset, settings.lift)
     BoxWithConstraints(Modifier.fillMaxWidth().height(188.dp).background(palette.surface,shape)) {
         val factor = minOf(maxWidth.value / (240f*scale+2*settings.inset),maxHeight.value / (150f*scale+settings.lift+12),1f)
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp)) {
+            repeat(10) { i ->
+                Box(Modifier.size(13.dp).border(1.dp,palette.outline),contentAlignment=Alignment.Center) {
+                    if (i==9) Icon(painterResource(TouchPresets.drawable("bag")),null,Modifier.size(11.dp))
+                }
+            }
+        }
         Text("+",Modifier.align(Alignment.Center),color=palette.onSurfaceVariant)
         for(slot in TouchPresets.slots(settings.mode)) {
             val x = (settings.inset + slot.x*scale)*factor
@@ -111,7 +154,7 @@ class TouchSettingsFragment : Fragment() {
             val horizontal = if(slot.right) -x else x
             val vertical = if(slot.top) y else -y
             Box(Modifier.align(anchor).offset(horizontal.dp,vertical.dp).size((slot.size*scale*factor).dp)
-                .background(palette.secondaryContainer.copy(alpha=settings.opacity/100f),CircleShape),
+                .background(palette.secondaryContainer.copy(alpha=settings.opacity/100f),if(slot.icon=="stick") CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(2.dp)),
                 contentAlignment=Alignment.Center) {
                 Icon(painterResource(TouchPresets.drawable(slot.icon)),null,
                     Modifier.size((slot.size*scale*.52f*factor).dp),tint=palette.onSurface)
@@ -121,16 +164,62 @@ class TouchSettingsFragment : Fragment() {
 }
 
 object TouchQuickSettings {
-    @JvmStatic fun open(host: MainActivity, profileId: String, state: TouchPresets.Settings) = modal(host) { dialog ->
+    @JvmStatic fun open(host: MainActivity, profileId: String, state: TouchPresets.Settings, video:Boolean) = modal(host) { dialog ->
         var current by remember { mutableStateOf(state) }
-        ListPage(tr("触控","Touch controls"),{
-            ModePicker(current) { current=it }
-            if(current.mode!=TouchPresets.CUSTOM)
-                TouchSlider(tr("不透明度","Opacity"),current.opacity,30..100) {current=current.copy(opacity=it)}
-            TouchSlider(tr("视角灵敏度","Look sensitivity"),current.sensitivity,50..175) {
-                current=current.copy(sensitivity=it)
+        var tab by remember { mutableIntStateOf(if(video) 1 else 0) }
+        var resolution by remember { mutableIntStateOf((PREF_SCALE_FACTOR*100).roundToInt()) }
+        var speed by remember { mutableIntStateOf((PREF_MOUSESPEED*100).roundToInt()) }
+        var sensitivity by remember { mutableIntStateOf((PREF_GYRO_SENSITIVITY*100).roundToInt()) }
+        var delay by remember { mutableIntStateOf(PREF_LONGPRESS_TRIGGER) }
+        var gyro by remember { mutableStateOf(PREF_ENABLE_GYRO) }
+        var invertX by remember { mutableStateOf(PREF_GYRO_INVERT_X) }
+        var invertY by remember { mutableStateOf(PREF_GYRO_INVERT_Y) }
+        var gestures by remember { mutableStateOf(!PREF_DISABLE_GESTURES) }
+        var grab by remember { mutableStateOf(PREF_MOUSE_GRAB_FORCE) }
+        var pan by remember { mutableStateOf(PREF_KEYBOARD_PANNING) }
+        val mod = net.kdt.pojavlaunch.utils.TouchControllerUtils.isConnected()
+        Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp)) {
+            TabRow(tab) {
+                listOf(tr("按键","Controls"),tr("画面","Video"),tr("输入","Input")).forEachIndexed { index,label ->
+                    Tab(tab==index,{tab=index},text={Text(label)})
+                }
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical=10.dp),
+                verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                when(tab) {
+                    0 -> {
+                        ModePicker(current) { current=it }
+                        if (mod || state.autoInstall!=current.autoInstall)
+                            Text(tr("模组布局重启游戏后生效","Restart to apply mod layout"),color=palette.primary)
+                        if(current.mode!=TouchPresets.CUSTOM) {
+                            TouchSlider(tr("按键大小","Button size"),current.size,75..125) {current=current.copy(size=it)}
+                            TouchSlider(tr("不透明度","Opacity"),current.opacity,30..100) {current=current.copy(opacity=it)}
+                            if (!mod) {
+                                TouchSlider(tr("距侧边","Side margin"),current.inset,4..40," dp") {current=current.copy(inset=it)}
+                                TouchSlider(tr("距底边","Bottom margin"),current.lift,6..80," dp") {current=current.copy(lift=it)}
+                            }
+                        }
+                    }
+                    1 -> ResolutionPicker(resolution,host.window.decorView.width,host.window.decorView.height) { resolution=it }
+                    2 -> {
+                        TouchSlider(tr("视角灵敏度","Look sensitivity"),current.sensitivity,50..175) {current=current.copy(sensitivity=it)}
+                        TouchSlider(tr("鼠标速度","Mouse speed"),speed,25..300) {speed=it}
+                        ToggleRow(tr("捕获鼠标","Grab mouse"),grab) {grab=it}
+                        ToggleRow(tr("键盘平移","Keyboard panning"),pan) {pan=it}
+                        ToggleRow(tr("手势","Gestures"),gestures) {gestures=it}
+                        if(gestures) TouchSlider(tr("长按","Long press"),delay,100..1000," ms") {delay=it}
+                        if(Tools.deviceSupportsGyro(host)) {
+                            ToggleRow(tr("陀螺仪","Gyroscope"),gyro) {gyro=it}
+                            if(gyro) {
+                                TouchSlider(tr("灵敏度","Sensitivity"),sensitivity,25..300) {sensitivity=it}
+                                ToggleRow(tr("反转 X","Invert X"),invertX) {invertX=it}
+                                ToggleRow(tr("反转 Y","Invert Y"),invertY) {invertY=it}
+                            }
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 FilledTonalIconButton(onClick={dialog.dismiss();host.onClickedMenu()}) {
                     Icon(Icons.Default.Menu,tr("更多设置","More settings"))
                 }
@@ -152,13 +241,30 @@ object TouchQuickSettings {
                     Icon(Icons.Default.Close,tr("取消","Cancel"))
                 }
                 FilledIconButton(onClick={
-                    TouchPresets.save(host,profileId.ifBlank { null },current)
+                    if(current!=state) TouchPresets.save(host,profileId.ifBlank { null },current)
+                    val resize = PREF_SCALE_FACTOR != resolution/100f
+                    val gyroChanged = gyro != PREF_ENABLE_GYRO
+                    PREF_SCALE_FACTOR=resolution/100f
+                    PREF_MOUSESPEED=speed/100f
+                    PREF_ENABLE_GYRO=gyro
+                    PREF_GYRO_SENSITIVITY=sensitivity/100f
+                    PREF_GYRO_INVERT_X=invertX
+                    PREF_GYRO_INVERT_Y=invertY
+                    PREF_LONGPRESS_TRIGGER=delay
+                    PREF_DISABLE_GESTURES=!gestures
+                    PREF_MOUSE_GRAB_FORCE=grab
+                    PREF_KEYBOARD_PANNING=pan
+                    DEFAULT_PREF.edit().putInt("resolutionRatio",resolution).putInt("mousespeed",speed)
+                        .putBoolean("enableGyro",gyro).putInt("gyroSensitivity",sensitivity)
+                        .putBoolean("gyroInvertX",invertX).putBoolean("gyroInvertY",invertY)
+                        .putInt("timeLongPressTrigger",delay).putBoolean("disableGestures",!gestures)
+                        .putBoolean("always_grab_mouse",grab).putBoolean("keyboardPanning",pan).apply()
                     dialog.dismiss()
-                    host.refreshTouchLayout()
+                    host.applyGameSettings(resize,gyroChanged)
                 }) {
                     Icon(Icons.Default.Check,tr("应用","Apply"))
                 }
             }
-        }) {}
+        }
     }
 }

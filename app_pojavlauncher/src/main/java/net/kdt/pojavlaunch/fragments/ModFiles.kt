@@ -131,6 +131,14 @@ internal object ModFiles {
                 }
                 if ("neoforge" in needs && loader=="Forge") { loaders.remove("Forge"); loaders.add("NeoForge") }
             }
+            // Kotlin for Forge is a language provider containing nested libraries.
+            if (ids.isEmpty() && zip.entries().asSequence().any {
+                    it.name.startsWith("META-INF/jarjar/thedarkcolour.kffmod-") && it.name.endsWith(".jar")
+                }) {
+                ids.add("kotlinforforge")
+                title = "Kotlin for Forge"
+                loaders.addAll(listOf("Forge", "NeoForge"))
+            }
             if (loaders.isEmpty()) zip.content("mcmod.info")?.let {
                 val json = JsonParser.parseString(it)
                 val info = (if (json.isJsonArray) json.asJsonArray.first() else json.asJsonObject.array("modList").first()).asJsonObject

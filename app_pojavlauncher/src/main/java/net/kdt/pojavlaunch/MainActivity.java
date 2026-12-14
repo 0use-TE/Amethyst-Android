@@ -67,7 +67,6 @@ import net.kdt.pojavlaunch.customcontrols.mouse.HotbarView;
 import net.kdt.pojavlaunch.customcontrols.mouse.Touchpad;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
-import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
 import net.kdt.pojavlaunch.services.GameService;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
@@ -121,7 +120,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     public AdapterView.OnItemClickListener ingameControlsEditorListener;
     private GameService.LocalBinder mServiceBinder;
 
-    private QuickSettingSideDialog mQuickSettingSideDialog;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -334,7 +332,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onTouchSettings() {
         if (!isInEditor && touchSettings != null) {
-            net.kdt.pojavlaunch.fragments.TouchQuickSettings.open(this, touchProfileId, touchSettings);
+            net.kdt.pojavlaunch.fragments.TouchQuickSettings.open(this, touchProfileId, touchSettings, false);
         }
     }
 
@@ -377,9 +375,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         mGyroControl.disable();
         if (CallbackBridge.isGrabbing()){
             sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ESCAPE);
-        }
-        if(mQuickSettingSideDialog != null) {
-            mQuickSettingSideDialog.cancel();
         }
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_FOCUSED, 0);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0);
@@ -551,26 +546,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     }
 
     private void openQuickSettings() {
-        if(mQuickSettingSideDialog == null) {
-            mQuickSettingSideDialog = new QuickSettingSideDialog(this, mControlLayout) {
-                @Override
-                public void onResolutionChanged() {
-                    minecraftGLView.refreshSize();
-                    mHotbarView.onResolutionChanged();
-                }
+        if (touchSettings != null)
+            net.kdt.pojavlaunch.fragments.TouchQuickSettings.open(this, touchProfileId, touchSettings, true);
+    }
 
-                @Override
-                public void onGyroStateChanged() {
-                    mGyroControl.updateOrientation();
-                    if (PREF_ENABLE_GYRO) {
-                        mGyroControl.enable();
-                    } else {
-                        mGyroControl.disable();
-                    }
-                }
-            };
+    public void applyGameSettings(boolean resize, boolean gyroChanged) {
+        if (resize) {
+            minecraftGLView.refreshSize();
+            mHotbarView.onResolutionChanged();
         }
-        mQuickSettingSideDialog.appear(true);
+        if (gyroChanged) {
+            mGyroControl.updateOrientation();
+            if (PREF_ENABLE_GYRO) mGyroControl.enable();
+            else mGyroControl.disable();
+        }
+        refreshTouchLayout();
     }
 
     public static void toggleMouse(Context ctx) {
