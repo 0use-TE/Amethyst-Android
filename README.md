@@ -1,179 +1,38 @@
-# Amethyst Android · 0use-TE
+# Amethyst Android
 
-[项目主页](https://0use-te.github.io/Amethyst-Android/) · [下载 V1.0.0](https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.0)
+在 Android 手机和平板上运行 Minecraft Java 版。
 
-`independent` 是本 fork 的维护分支。它提供适配手机和平板的 Compose 界面、独立游戏实例、本地模组管理、Modrinth 下载和更新，以及可自定义地址的 Authlib-Injector 登录。正式版包名为 `io.github.ousete.amethyst`，可以与原版和之前的调试版共存。
+[下载 ARM64 APK](https://github.com/0use-TE/Amethyst-Android/releases/download/v1.0.0/Amethyst-Android-1.0.0-arm64.apk) · [发行说明](https://github.com/0use-TE/Amethyst-Android/releases/tag/v1.0.0) · [项目主页](https://0use.net/Amethyst-Android/)
 
-USB 自动化入口位于启动器的工具箱。启用后，连接已授权的 ADB 设备，运行 `python tools/amethyst_usb.py pair` 并输入配对码。运行 `python tools/amethyst_usb.py --help` 查看命令，或运行 `python tools/amethyst_usb.py mcp` 通过 stdio 启动 MCP 服务。
+- **独立实例** · 原版、NeoForge、Forge、Fabric、Quilt
+- **模组管理** · 批量导入 JAR、启停、Modrinth 下载和更新
+- **多账号** · 微软、离线、自定义 Authlib-Injector 认证
+- **USB 自动化** · 通过 CLI / MCP 导入模组、启动游戏、读日志和截图
 
-正式签名通过 `AMETHYST_SIGNING_KEYSTORE` 和 `AMETHYST_SIGNING_PASSWORD` 提供，密钥别名为 `amethyst-release`。构建时可以通过 `-PamethystVersionName` 和 `-PamethystVersionCode` 指定版本。V1.0.0 发布包包含 ARM64 Java 8 和 Java 21 运行时。运行 `python tools/prepare_arm64_runtime.py` 下载并校验同版运行时，再使用 `./gradlew :app_pojavlauncher:assembleRelease` 构建。
+ARM64 安装包内置 Java 8 和 Java 21。
 
-运行时来源见 [AngelAuraMC OpenJDK 构建](https://github.com/AngelAuraMC/angelauramc-openjdk-build)。内置的 Authlib-Injector 使用 AGPL-3.0，来源见 [Authlib-Injector v1.2.8](https://github.com/yushijinhun/authlib-injector/tree/v1.2.8)。
+## USB 自动化
 
-## 上游项目
+在「工具箱 → USB 自动化」启用接口，连接已授权的 ADB 设备。
 
-<h1 align="center">Angel Aura Amethyst</h1>
+```bash
+python tools/amethyst_usb.py pair
+python tools/amethyst_usb.py --help
+python tools/amethyst_usb.py mcp
+```
 
-<img src="https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Amethyst logo">
+## 构建
 
-[![Android CI](https://github.com/AngelAuraMC/Amethyst-Android/workflows/Android%20CI/badge.svg)](https://github.com/AngelAuraMC/Amethyst-Android/actions)
-[![GitHub commit activity](https://img.shields.io/github/commit-activity/m/AngelAuraMC/Amethyst-Android)](https://github.com/AngelAuraMC/Amethyst-Android/actions)
-[![Crowdin](https://badges.crowdin.net/pojavlauncher/localized.svg)](https://crowdin.com/project/pojavlauncher)
-[![Discord](https://img.shields.io/discord/724163890803638273.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/5ptqkyZxEy)
+准备 JDK 21、Android SDK 37、NDK 27.3.13750724 和 Python 3。
 
-*From [Boardwalk](https://github.com/zhuowei/Boardwalk)'s ashes and [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)'s ruined reputation, here comes Amethyst!*
+```bash
+git submodule update --init --recursive
+python tools/prepare_arm64_runtime.py
+./gradlew :app_pojavlauncher:assembleRelease
+```
 
-Amethyst is a launcher that allows you to play Minecraft: Java Edition on your Android and [iOS](https://github.com/AngelAuraMC/Amethyst-iOS) devices.
+Windows 使用 `gradlew.bat`。正式签名使用 `AMETHYST_SIGNING_KEYSTORE` 和 `AMETHYST_SIGNING_PASSWORD`，密钥别名为 `amethyst-release`。
 
-For more details, check out our [wiki](https://wiki.angelauramc.dev)!
+## 致谢与许可
 
-## Table of Contents
-
-* [Introduction](#introduction)
-* [Getting Amethyst](#getting-amethyst)
-* [Building](#building)
-    * [Quick Build (Recommended)](#quick-build-recommended)
-    * [Detailed Build](#detailed-build)
-* [Current Status](#current-status)
-* [Known Issues](#known-issues)
-* [FAQ](#faq)
-* [Contributing](#contributing)
-* [Support](#support)
-* [License](#license)
-* [Credits & Dependencies](#credits--dependencies)
-* [Roadmap](#roadmap)
-
-## Introduction
-
-* Amethyst is a Minecraft: Java Edition launcher for Android and iOS based on [Boardwalk](https://github.com/zhuowei/Boardwalk) and [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)
-* This launcher can launch almost all available Minecraft versions ranging from rd-132211 to 26.3-snapshot-1.
-* Modding via Forge and Fabric are also supported.
-* This repository contains source code for Android. For iOS/iPadOS, check out [Amethyst-iOS](https://github.com/AngelAuraMC/Amethyst-iOS).
-
-## Getting Amethyst
-
-You can get Amethyst via two methods:
-
-1. **Releases:** Download the latest prebuilt app from [nightly.link](https://nightly.link/AngelAuraMC/Amethyst-Android/workflows/android/v3_openjdk/app-debug%20%28recommended%29.zip) or select an older version from our [automatic builds](https://github.com/AngelAuraMC/Amethyst-Android/actions).
-2. **Build from Source:** Follow the [building instructions](#building) below.
-
-## Building
-
-### Pre-requisites
-
-<details>
-
-<summary>Preparing your build environment</summary>
-
-1. ⚠️ Because of an upstream [issue](https://github.com/android/ndk/issues/1400#issuecomment-744620270) with ndk-build, do not clone the repository into any directory whose absolute path contains spaces. Doing so on will result in a build failure.
-
-2. You must have a JDK installation, [Temurin](https://adoptium.net/temurin/releases) or [OpenJDK](https://openjdk.org/install/) are recommended, and a `JAVA_HOME` system environment variable configured for compiling your builds
-
-</details>
-
-### Quick Build (Recommended)
-
-The easiest way to build Amethyst is to use the pre-built JREs provided by our CI.
-
-1. Clone the repository: `git clone --recursive https://github.com/AngelAuraMC/Amethyst-Android.git`
-2. Build the launcher: `./gradlew :app_pojavlauncher:assembleDebug` (Use `gradlew.bat` on Windows)
-
-The built APK will be located in `app_pojavlauncher/build/outputs/apk/debug/`.
-
-### Detailed Build
-
-If you need more control over the build process, follow these steps:
-
-1. **Java Runtime Environment (JRE):** Download the `jre8-pojav` artifact from our [CI auto builds](https://github.com/AngelAuraMC/openjdk-build-multiarch/actions), unzip and paste the contents of the downloaded zip into `app_pojavlauncher/src/main/assets/components/jre/`, create the folder if it does not exist.  This package contains pre-built JREs for all supported architectures.  If you need to build the JRE yourself, follow the instructions in the [android-openjdk-build-multiarch](https://github.com/AngelAuraMC/openjdk-build-multiarch) repository.
-
-2. **LWJGL:** The build instructions for the custom LWJGL are available over the [LWJGL repository](https://github.com/AngelAuraMC/lwjgl3).
-
-3. **Language List:** Because languages are auto-added by Crowdin, you need to run the language list generator before building. In the project directory, run:
-   * Linux/macOS:
-     ```bash
-     chmod +x scripts/languagelist_updater.sh
-     bash scripts/languagelist_updater.sh
-     ```
-   * Windows:
-     ```batch
-     scripts\languagelist_updater.bat
-     ```
-
-4. **Build GLFW stub:** `./gradlew :jre_lwjgl3glfw:build`
-
-5. **Build the launcher:** `./gradlew :app_pojavlauncher:assembleDebug` (Replace `gradlew` with `gradlew.bat` on Windows).
-
-## Current Status
-
-* [x] OpenJDK 8 Mobile port: ARM32, ARM64, x86, x86_64
-* [x] OpenJDK 17 Mobile port: ARM32, ARM64, x86, x86_64
-* [x] OpenJDK 21 Mobile port: ARM32, ARM64, x86, x86_64
-* [x] Headless mod installer
-* [x] Mod installer with GUI
-* [x] OpenGL in OpenJDK environment
-* [x] OpenAL (works on most devices)
-* [x] Support for Minecraft 1.12.2 and below
-* [x] Support for Minecraft 1.13 and above
-* [x] Support for Minecraft 1.17 (22w13a) and above
-* [x] Game surface zooming
-* [x] New input pipe rewritten to native code
-* [x] Rewritten entire controls system
-* [ ] More to come!
-
-## Known Issues
-
-See our [issue tracker](https://github.com/AngelAuraMC/Amethyst-Android/issues) for a list of known issues and their current status.
-
-## FAQ
-
-See our [wiki](https://wiki.angelauramc.dev/) for more information.
-
-## Contributing
-
-Contributions are welcome! We welcome any type of contribution, not only code. For example, you can help improve the [wiki](https://github.com/AngelAuraMC/angelauramc.github.io/), contribute to the [translations](https://crowdin.com/project/pojavlauncher), or submit bug reports and feature requests.
-
-Any code change should be submitted as a pull request. The description should explain what the code does and give steps to execute it.
-
-## Support
-
-For support, please join our [Discord server](https://discord.gg/5ptqkyZxEy).
-
-## License
-
-Amethyst is licensed under [GNU LGPLv3](https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/LICENSE).
-
-## Credits & Dependencies
-
-* [Boardwalk](https://github.com/zhuowei/Boardwalk) (JVM Launcher): Unknown License/[Apache License 2.0](https://github.com/zhuowei/Boardwalk/blob/master/LICENSE) or GNU GPLv2.
-* [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher): [GLGPL](https://github.com/PojavLauncherTeam/PojavLauncher/blob/v3_openjdk/LICENSE)
-* Android Support Libraries: [Apache License 2.0](https://android.googlesource.com/platform/prebuilts/maven_repo/android/+/master/NOTICE.txt).
-* [GL4ES](https://github.com/AngelAuraMC/gl4es): [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE).
-* [MobileGlues](https://github.com/MobileGL-Dev/MobileGlues): [LGPL-2.1 License](https://github.com/MobileGL-Dev/MobileGlues/blob/dev-es/LICENSE).
-* [Krypton Wrapper](https://github.com/BZLZHH/NG-GL4ES): [MIT License](https://github.com/BZLZHH/NG-GL4ES/blob/main/LICENSE)
-* [ANGLE](https://chromium.googlesource.com/angle/angle): [All Rights Reserved](app_pojavlauncher/src/main/assets/licenses/ANGLE_LICENSE).
-* [OpenJDK](https://github.com/AngelAuraMC/openjdk-multiarch-jdk8u): [GNU GPLv2 License](https://openjdk.java.net/legal/gplv2+ce.html).
-* [LWJGL3](https://github.com/AngelAuraMC/lwjgl3): [BSD-3 License](https://github.com/LWJGL/lwjgl3/blob/master/LICENSE.md).
-* [LWJGLX](https://github.com/AngelAuraMC/lwjglx) (LWJGL2 API compatibility layer for LWJGL3): unknown license.
-* [Mesa 3D Graphics Library](https://gitlab.freedesktop.org/mesa/mesa): [MIT License](https://docs.mesa3d.org/license.html).
-* [bhook](https://github.com/bytedance/bhook) (Used for exit code trapping): [MIT license](https://github.com/bytedance/bhook/blob/main/LICENSE).
-* [libepoxy](https://github.com/anholt/libepoxy): [MIT License](https://github.com/anholt/libepoxy/blob/master/COPYING).
-* [virglrenderer](https://github.com/AngelAuraMC/virglrenderer): [MIT License](https://gitlab.freedesktop.org/virgl/virglrenderer/-/blob/master/COPYING).
-* [OpenAL-Soft](https://github.com/kcat/openal-soft): [GNU GPLv2](app_pojavlauncher/src/main/assets/licenses/OPENAL-SOFT_GPL2)
-  * [oboe](https://github.com/google/oboe): [Apache License 2.0](app_pojavlauncher/src/main/assets/licenses/OBOE_APACHE2).
-  * [pfffft](https://bitbucket.org/jpommier/pffft/src/master/): [ARR](app_pojavlauncher/src/main/assets/licenses/PFFFT_LICENSE)
-* [SDL3](https://github.com/libsdl-org/SDL): [zlib License](https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt)
-* [sdl2-compat](https://github.com/libsdl-org/sdl2-compat): [zlib License](https://github.com/libsdl-org/sdl2-compat/blob/main/LICENSE.txt)
-* Thanks to [MCHeads](https://mc-heads.net) for providing Minecraft avatars.
-
-## Roadmap
-
-We are currently focusing on:
-
-* Exploring new rendering technologies.
-
-Future plans include:
-
-* Improving stability and performance.
-* Enhancing the mod installation experience.
-
-We welcome community feedback and suggestions for our roadmap.  Please feel free to open a feature request in our [issue tracker](https://github.com/AngelAuraMC/Amethyst-Android/issues).
+本项目基于 [Angel Aura Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)，采用 [LGPL-3.0](LICENSE)。运行时来自 [AngelAuraMC OpenJDK 构建](https://github.com/AngelAuraMC/angelauramc-openjdk-build)。[Authlib-Injector 1.2.8](https://github.com/yushijinhun/authlib-injector/tree/v1.2.8) 使用 AGPL-3.0。完整依赖致谢见[上游 README](https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/README.md#credits--dependencies)。
