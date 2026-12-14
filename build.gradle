@@ -43,3 +43,15 @@ subprojects {subproject ->
         }
     }
 }
+
+// Extend the bundled JVM agent without modifying the upstream submodule.
+project(':MioLibPatcher') {
+    plugins.withId('java') {
+        sourceSets.main.java.srcDir(rootProject.file('touch-agent/src/main/java'))
+        afterEvaluate {
+            tasks.named('jar', Jar) {
+                manifest.attributes('Premain-Class': 'com.mio.libpatcher.TouchReload')
+            }
+        }
+    }
+}

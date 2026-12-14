@@ -124,18 +124,18 @@ object TouchPresets {
         return if (zh) names.first else names.second
     }
 
-    @JvmStatic fun configureTouchController(ctx: Context, id: String, profile: MinecraftProfile, width: Int, height: Int) {
+    @JvmStatic fun configureTouchController(ctx: Context, id: String, profile: MinecraftProfile, width: Int, height: Int): Boolean {
         val gameDir = net.kdt.pojavlaunch.Tools.getGameDirPath(profile)
-        if (!net.kdt.pojavlaunch.Tools.hasTouchController(gameDir) || minOf(width, height) <= 0) return
+        if (!net.kdt.pojavlaunch.Tools.hasTouchController(gameDir) || minOf(width, height) <= 0) return false
         val dir = java.io.File(gameDir, "config/touchcontroller")
         val config = java.io.File(dir, "config.json")
         val key = "managedScale." + config.absolutePath
         try {
             // Only replace our own minimal config. Once the player edits it, the mod owns it.
             val previous = prefs(ctx).getString(key, null)
-            if (config.exists() && (previous == null || config.length() > 512 || config.readText() != previous)) return
+            if (config.exists() && (previous == null || config.length() > 512 || config.readText() != previous)) return false
             val settings = resolved(ctx, id, profile)
-            if (settings.mode == CUSTOM || settings.source == TouchInput.Source.BUILTIN) return
+            if (settings.mode == CUSTOM || settings.source == TouchInput.Source.BUILTIN) return false
             val scale = TouchSizing.modScale(minOf(width, height), ctx.resources.displayMetrics.density,
                 settings.size)
             // TouchController defaults to suppressing mouse input. Android's physical
@@ -143,17 +143,20 @@ object TouchPresets {
             val style = if (settings.style == TouchInput.Style.DEFAULT) "" else
                 ""","control_style":${settings.style.json}"""
             val json = """{"regular":{"disableMouseMove":false,"disableMouseClick":false,"disableMouseLock":false},"preset":{"type":"builtin","key":{"move_method":{"type":"${settings.mode}"},"opacity":${settings.opacity/100f},"scale":$scale$style}}}"""
-            if (config.exists() && previous == json) return
+            if (config.exists() && previous == json) return true
             dir.mkdirs()
             val temp = java.io.File.createTempFile("scale", ".tmp", dir)
             try {
                 temp.writeText(json)
-                if (temp.renameTo(config)) prefs(ctx).edit().putString(key, json).apply()
+                if (!temp.renameTo(config)) return false
+                prefs(ctx).edit().putString(key, json).apply()
+                return true
             } finally {
                 temp.delete()
             }
         } catch (e: Exception) {
             android.util.Log.w("TouchController", "Unable to configure touch and mouse defaults", e)
+            return false
         }
     }
 

@@ -74,6 +74,7 @@ class LauncherUi {
         val host=f.requireActivity()
         val accounts=host.findViewById<mcAccountSpinner>(R.id.account_spinner)
         return f.screen {
+            val updates = rememberGitHubUpdates(host)
             var revision by remember { mutableIntStateOf(0) }
             DisposableEffect(accounts) {
                 val observer=View.OnLayoutChangeListener { _,_,_,_,_,_,_,_,_ ->
@@ -192,6 +193,7 @@ class LauncherUi {
                                         }
                                     }
                                     else -> Panel(tr("工具箱","Tools")) {
+                                        updates.ToolsEntry()
                                         Entry(Icons.Default.Edit,tr("触控布局","Touch controls"),click={host.startActivity(Intent(host,CustomControlsActivity::class.java))})
                                         Entry(Icons.Default.Build,tr("手柄映射","Gamepad mapping"),click={f.go(GamepadMapperFragment::class.java, GamepadMapperFragment.TAG)})
                                         Entry(Icons.Default.List,tr("游戏目录","Game directory"),click={f.directory()})

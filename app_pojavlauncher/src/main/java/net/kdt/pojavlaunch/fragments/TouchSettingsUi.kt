@@ -1,6 +1,11 @@
 package net.kdt.pojavlaunch.fragments
 
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.*
+import java.io.File
+import android.widget.Toast
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -226,6 +231,41 @@ class TouchSettingsFragment : Fragment() {
 }
 
 object TouchQuickSettings {
+    private var reloadJob: Job? = null
+
+    @JvmStatic fun reload(host:MainActivity, id:String, profile:MinecraftProfile, width:Int, height:Int) {
+        reloadJob?.cancel()
+        reloadJob = host.lifecycleScope.launch {
+            val zh = host.resources.configuration.locale.language == "zh"
+            val result = withContext(Dispatchers.IO) {
+                if (!TouchPresets.configureTouchController(host,id,profile,width,height)) return@withContext 0
+                val folder = File(Tools.DIR_DATA,"MioLibPatcher")
+                val token = android.os.SystemClock.elapsedRealtimeNanos().toString()+":"+TouchPresets.resolved(host,id,profile).mode
+                try {
+                    val tmp = File.createTempFile("touch",".tmp",folder)
+                    try {
+                        tmp.writeText(token)
+                        if (!tmp.renameTo(File(folder,"touch.request"))) return@withContext 1
+                    } finally { tmp.delete() }
+                    val response = File(folder,"touch.response")
+                    repeat(30) {
+                        delay(100)
+                        if (response.isFile && response.readText()==token) return@withContext 2
+                    }
+                } catch (e: java.io.IOException) {
+                    android.util.Log.w("TouchController","Live reload failed",e)
+                }
+                1
+            }
+            if (result != 2) Toast.makeText(host, when {
+                result==0 && zh -> "未覆盖模组配置，请在 TouchController 内切换"
+                result==0 -> "Change the layout in TouchController settings"
+                zh -> "未确认布局切换，请重启游戏"
+                else -> "Layout change unconfirmed. Restart the game."
+            },Toast.LENGTH_LONG).show()
+        }
+    }
+
     @JvmStatic fun open(host: MainActivity, profileId: String, state: TouchPresets.Settings, video:Boolean) = modal(host) { dialog ->
         var current by remember { mutableStateOf(state) }
         var tab by remember { mutableIntStateOf(if(video) 1 else 0) }
@@ -256,9 +296,7 @@ object TouchQuickSettings {
                             ?: LauncherProfiles.mainProfileJson?.profiles?.get(profileId)?.lastVersionId)
                         ModePicker(current) { current=it }
                         if (state.source != current.source || state.autoInstall != current.autoInstall ||
-                            state.style != current.style || (mod && (state.mode != current.mode ||
-                            state.size != current.size || state.opacity != current.opacity)) ||
-                            (state.mode == TouchPresets.CUSTOM && current.mode != state.mode))
+                            (state.mode != current.mode && TouchPresets.CUSTOM in listOf(state.mode,current.mode)))
                             Text(tr("重启游戏后切换模组设置","Restart the game to apply mod changes"),color=palette.primary)
                         if(current.mode!=TouchPresets.CUSTOM) {
                             TouchSlider(tr("按键大小","Button size"),current.size,75..125) {current=current.copy(size=it)}
@@ -329,7 +367,10 @@ object TouchQuickSettings {
                         .putInt("timeLongPressTrigger",delay).putBoolean("disableGestures",!gestures)
                         .putBoolean("always_grab_mouse",grab).putBoolean("keyboardPanning",pan).apply()
                     dialog.dismiss()
-                    host.applyGameSettings(resize,gyroChanged)
+                    host.applyGameSettings(resize,gyroChanged,
+                        current.mode!=TouchPresets.CUSTOM && current.source!=Source.BUILTIN &&
+                            (current.mode!=state.mode || current.style!=state.style ||
+                                current.size!=state.size || current.opacity!=state.opacity))
                 }) {
                     Icon(Icons.Default.Check,tr("应用","Apply"))
                 }

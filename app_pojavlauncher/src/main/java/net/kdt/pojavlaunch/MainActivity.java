@@ -552,7 +552,11 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             net.kdt.pojavlaunch.fragments.TouchQuickSettings.open(this, touchProfileId, touchSettings, true);
     }
 
-    public void applyGameSettings(boolean resize, boolean gyroChanged) {
+    public void applyGameSettings(boolean resize, boolean gyroChanged, boolean reloadTouch) {
+        if (reloadTouch && TouchControllerUtils.isConnected()) {
+            net.kdt.pojavlaunch.fragments.TouchQuickSettings.reload(this, touchProfileId, minecraftProfile,
+                    minecraftGLView.getWidth(), minecraftGLView.getHeight());
+        }
         if (resize) {
             minecraftGLView.refreshSize();
             mHotbarView.onResolutionChanged();

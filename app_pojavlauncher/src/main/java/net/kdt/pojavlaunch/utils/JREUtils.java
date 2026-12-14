@@ -389,6 +389,10 @@ public class JREUtils {
         // Adds/changes methods for compatibility
         // FIXME: May fail if not the first agent
         userArgs.add("-javaagent:"+new File(Tools.DIR_DATA,"MioLibPatcher/MioLibPatcher.jar").getAbsolutePath());
+        if (TouchControllerUtils.proxyClient != null) {
+            new File(Tools.DIR_DATA, "MioLibPatcher/touch.request").delete();
+            userArgs.add("-Damethyst.touchReload=true");
+        }
         // Only needed for lwjglx
         if (Tools.iLwjglVersion <= 299) userArgs.add("-Dmiolibpatcher.alc10=true");
 
